@@ -1,0 +1,86 @@
+{
+  "key": "r-915fa09dcd404c26",
+  "title": "Ares Minted Machine Account Created With impacket-addcomputer",
+  "method": "signature",
+  "form": "sigma",
+  "origins": [
+    {
+      "source": "agentic-attack-detections",
+      "id": "3677dece-25bf-5667-92bc-36b7951a6616",
+      "path": "frameworks/ares/sigma/process_creation/proc_creation_lnx_ares_machine_account.yml",
+      "version": "9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788",
+      "retrieved": "2026-12-02",
+      "author": "ThreatDefence",
+      "licence": "MIT"
+    }
+  ],
+  "changes": [],
+  "detects": {
+    "techniques": [
+      "T1136.002"
+    ]
+  },
+  "artefacts": [
+    "event-log"
+  ],
+  "platforms": [
+    "linux"
+  ],
+  "logic": {
+    "source": {
+      "file": "source/r-915fa09dcd404c26.yml",
+      "sha256": "1ed2c85e37d0944cd6359ddbba4c023e4c47debb83f20fcfed52b821487e6fb4"
+    },
+    "normal": {
+      "over": "records",
+      "class": "process-start",
+      "platform": "linux",
+      "match": {
+        "all": [
+          {
+            "field": "process.command_line",
+            "op": "contains",
+            "value": "addcomputer"
+          },
+          {
+            "field": "process.command_line",
+            "op": "re",
+            "value": "-computer-name\\s+ARES-[0-9A-F]{8}(\\s|$)"
+          }
+        ]
+      }
+    }
+  },
+  "enrichment": [
+    {
+      "field": "severity",
+      "value": "high",
+      "source": "upstream"
+    },
+    {
+      "field": "description",
+      "value": "Detects Ares (dreadnode/ares) adding a machine account for resource-based constrained delegation. Its add_computer\nwrapper ignores any name the model asks for and mints ARES-\u003c8 uppercase hex\u003e with the password Ar\u003c16 hex\u003e!7z, then\nruns impacket-addcomputer -computer-name ARES-XXXXXXXX -computer-pass ... (privesc/delegation.rs:321-378). The\nfixed prefix is there so Ares can tell its own residue from lab loot, which also makes it easy to spot.",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/privesc/delegation.rs#L321-L378",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/ThreatDefence/agentic-attack-detections",
+      "source": "upstream"
+    },
+    {
+      "field": "false-positive",
+      "value": "Authorized Ares operations",
+      "source": "upstream"
+    },
+    {
+      "field": "false-positive",
+      "value": "An operator who names test machine accounts ARES- followed by eight hex digits by hand",
+      "source": "upstream"
+    }
+  ]
+}

@@ -50,10 +50,11 @@ type SourceForm struct {
 	SHA256 string `json:"sha256"` // of the file's bytes
 }
 
-// Logic is what the rule matches. The normal form is not defined yet (P5,
-// P6), so for now it is the source form alone and no rule can be run.
+// Logic is what the rule matches: the normal form the scanner reads, and the
+// source form it was made from, kept unchanged beside it (P5).
 type Logic struct {
 	Source SourceForm `json:"source"`
+	Normal *Normal    `json:"normal,omitempty"`
 }
 
 // Enrichment is one note beside a rule's logic (P14): never part of it, and
@@ -104,10 +105,12 @@ type Tuning struct {
 // (P4), the source form kept unchanged (P5), no stored status (P13), and
 // enrichment with its source (P14, P15).
 //
-// It does not yet check the last three conditions of P10: that the rule
-// parses, names only known fields and has a mapping for a source. They wait
-// on the normal form and the field set, so no rule can be held yet.
-func (c Catalogue) checkRules(p *problems, v vocabIndex) {
+// P10's conditions are checked as follows. That a rule parses is shown by its
+// normal form: the translator refuses what it cannot put in whole, and a rule
+// without a normal form is not held. That it names only known fields and has a
+// mapping for at least one source is checked here, against the field set and
+// the mapping declarations.
+func (c Catalogue) checkRules(p *problems, v vocabIndex, fields map[string]Field) {
 	srcs := make(map[string]*Source, len(c.Sources))
 	for i := range c.Sources {
 		srcs[c.Sources[i].Key] = &c.Sources[i]
@@ -145,6 +148,7 @@ func (c Catalogue) checkRules(p *problems, v vocabIndex) {
 		}
 		checkTerms(p, where, "platforms", r.Platforms, v.platforms, "any")
 		c.checkSourceForm(p, where, r.Logic.Source)
+		c.checkNormal(p, v, fields, where, r)
 		checkEnrichment(p, v, where, r.Enrichment)
 	}
 }

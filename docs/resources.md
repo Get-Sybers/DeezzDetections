@@ -6,9 +6,9 @@ Generated from [`catalogue/`](../catalogue/) by `go test ./catalogue -run TestRe
 
 **Reading.** 28 resources were read in full and 4 in part; 4 were not read but are described elsewhere, and 2 could not be identified at all (the last three groups are listed in [Not read](#5-not-read)).
 
-**Rules.** 0 held, and 0 tuning facts. None yet: a rule enters only when it is valid (P10), and the normal form and field set its last three conditions need are not defined.
+**Rules.** 8 held, and 0 tuning facts. See [Rules](#6-rules).
 
-**Principles.** 20, each accounted for: 9 stated, 11 begun, 0 held; 126 assignments of resources to principles.
+**Principles.** 20, each accounted for: 4 stated, 16 begun, 0 held; 126 assignments of resources to principles.
 
 **Checks the gate runs on this data.** No resource without a principle (none). No principle without a resource or a stated gap (none). Every intake URL held once. The ledger matches PRINCIPLES.md.
 
@@ -186,7 +186,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P1. One home for a rule: begun
 
-**Build.** At resource level the register holds each resource once: a URL may sit in one entry only, and three folds were made (Bert-JanP's repository listed twice, elastic/detection-rules reached by two paths, AttackRuleMap's repository and its website). A rule record names every source a rule arrived from, and the validator refuses two rules that share an upstream id from one source. No rule is held yet.
+**Build.** At resource level the register holds each resource once: a URL may sit in one entry only, and three folds were made (Bert-JanP's repository listed twice, elastic/detection-rules reached by two paths, AttackRuleMap's repository and its website). A rule record names every source a rule arrived from, and the validator refuses two rules that share an upstream id from one source. Eight rules are held, each once: its key is made from its source and the id the source gave it, so bringing it in again gives the same record.
 
 **Next.** Choose the working test for 'same detection' (same logic over the same fields, or same hits on a shared corpus) and try it first on mthcht's Sigma and YARA sets and on the Sigma corpora.
 
@@ -207,7 +207,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P2. Every rule keeps its origin: begun
 
-**Build.** At resource level every entry records the licence as read, its class, what may be done with the source (ingest), and when and how it was checked. The validator refuses a candidate under copyleft, source-available, conflicting, unstated or unverified terms. A rule record carries its origins (source, upstream id, path, version, retrieval date, author, licence) and a change log; the validator checks each origin against the register and refuses a rule from any source that is not a candidate. No rule is held yet.
+**Build.** At resource level every entry records the licence as read, its class, what may be done with the source (ingest), and when and how it was checked. The validator refuses a candidate under copyleft, source-available, conflicting, unstated or unverified terms. A rule record carries its origins (source, upstream id, path, version, retrieval date, author, licence) and a change log; the validator checks each origin against the register and refuses a rule from any source that is not a candidate. Eight rules are held, all from one MIT source, each with its upstream path, the pinned commit and its licence; rules/picks/ records what was chosen, and THIRD_PARTY_NOTICES.md carries the notice.
 
 **Next.** Bring in the first rules from the sources the register marks candidate, each with its origin recorded, once the last conditions of P10 can be checked.
 
@@ -237,9 +237,9 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P3. Keys, not names or paths: begun
 
-**Build.** At resource level every entry has a stored key, apart from its name and URLs: lowercase and hyphenated, unique, never worked out at read time. A URL can change without the key changing. A rule record has its own stored key, checked the same way, and keeps the upstream id (a Sigma id, a Suricata sid, a YARA rule name) beside it and not as it. No rule key is minted yet.
+**Build.** At resource level every entry has a stored key, apart from its name and URLs: lowercase and hyphenated, unique, never worked out at read time. A URL can change without the key changing. A rule record has its own stored key, checked the same way, and keeps the upstream id (a Sigma id, a Suricata sid, a YARA rule name) beside it and not as it. Eight keys are minted, once, from the source and the upstream id, and then stored: never recomputed from the record.
 
-**Next.** Mint rule keys when the first rule is brought in, and settle how a key is made (the record only requires that it is stable and unique).
+**Next.** Decide whether a rule that the upstream renumbers (a Suricata sid reused, a YARA rule renamed) keeps its key or gets a new one; today a new upstream id is a new rule.
 
 4 resources (1 provisional).
 
@@ -274,11 +274,11 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 ### The normal form
 
-#### P5. One rule form: stated
+#### P5. One rule form: begun
 
-**Build.** Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records what each rule form runs over (records, bytes or packets). The maintainer's direction: Sigma (events), YARA (file contents) and Suricata (network traffic) are each their own method of signature detection, and a linguistics model is to follow later as a further method that is not a signature. A rule record keeps its source form unchanged beside it, checked by hash; the normal form itself is not defined.
+**Build.** Decided, on the maintainer's direction (Sigma, YARA and Suricata are each their own method of signature detection, a linguistics model to follow) and an independent advisor's counsel: one normal form for each kind of thing a rule runs over (records, bytes, packets) under one shared header, which is free of anything specific to patterns so a model can sit under it later. PRINCIPLES.md still says 'one normal form'; its wording is left for the maintainer to amend. Three translators (catalogue/translate) each accept a closed subset and refuse the rest naming the construct, and each checks its own work against its source. The source form is kept unchanged beside the rule, checked by hash, and a test requires that translating it again gives exactly the recorded normal form. Eight rules are held: three Sigma, two YARA, three Suricata.
 
-**Next.** Settle whether each signature method gets its own rule form under one shared header (key, origin, organisation, tuning, enrichment), as that direction suggests. Keep the header free of anything specific to patterns, so a model can sit under it later, then translate one rule of each method without losing a condition.
+**Next.** Widen the subsets only as real rules demand, measuring the refusal rate over the candidate corpora (above about a third, widen them or reconsider pySigma as the Sigma front end). Check Sigma conditions by truth table, not by leaves alone. Translate Kusto and SPL into records.
 
 10 resources (0 provisional).
 
@@ -295,11 +295,11 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 | challenge | mdecrevoisier/SIGMA-detection-rules<br>`mdecrevoisier-sigma` | The README calls them advanced correlation rules and combines event IDs ('1 or 4688'): multi-event logic tests whether the normal form keeps every condition. |
 | challenge | panther-labs/panther-analysis (rules)<br>`panther-analysis` | Rules are Python functions plus YAML metadata: logic as code, so some rules may not fit a declarative normal form without losing a condition. |
 
-#### P6. One record form: stated
+#### P6. One record form: begun
 
-**Build.** Nothing yet. The assignments name the record schemas the corpora assume (UDM, Elastic's fields, Panther's schema, Defender tables, Sigma's fields, coreSigma's custom fields, and Exabeam's CIM2, which is described only) and the record sources the tools produce.
+**Build.** Decided, on an independent advisor's counsel: define the field set and do not adopt ECS or OCSF wholesale, because 'names only known fields' can only be checked against a list that is owned; borrow ECS's spelling where ECS has a leaf of the same meaning, so a hit can be exported under ECS names. Nine fields are defined (catalogue/fields.json) with Sigma's spellings as aliases, and every rule's fields are checked against them. The corpora assume at least six other schemas (UDM, Elastic's fields, Panther's schema, Defender tables, coreSigma's custom fields, and Exabeam's CIM2, which is described only).
 
-**Next.** Choose between adopting ECS or OCSF and defining a set; map goDaemonhunter's and goWindowlicker's outputs to the choice, as P6's doubt asks.
+**Next.** Map goDaemonhunter's and goWindowlicker's outputs onto the field set, as P6's doubt asks, and add the Windows shapes and fields that the Windows rules in the register need.
 
 7 resources (1 provisional).
 
@@ -330,11 +330,11 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 | challenge | silascutler/awesome-docker-malware-analysis<br>`awesome-docker-malware-analysis` | Docker images and exported container tarballs are a container kind P7 does not list: 'opened, not matched' needs a decision for image layers. |
 | challenge | cisagov/Malcolm<br>`malcolm` | Opens PCAP files into Zeek logs and Suricata alerts: packet captures are a container P7 does not name (disk images, UAC collections, memory), though the Suricata sub-tool here already takes them. |
 
-#### P8. A mapping is stated, never guessed: stated
+#### P8. A mapping is stated, never guessed: begun
 
-**Build.** Not under this gate. sigma_records.py already declares pySigma pipelines and drops and counts a rule that needs a field the records lack, for one source pair.
+**Build.** Mappings are declared as data in one place (catalogue/mappings.json): four shapes of record, each saying which parser's records it covers, which records have the shape, and which native field carries each normal field, with where the declaration was taken from. They were transcribed from sigma_records.py, which still holds its own copy. A rule runs on a shape only if the shape maps every field it names, filters included; the rows for the shapes it cannot run on are defined and tested (rule, version, shape, a reason from a closed list, the fields).
 
-**Next.** Hold mapping declarations as data in one place, one per source schema the register names, and fail a rule that needs a missing field.
+**Next.** Point sigma_records.py at mappings.json once the image build can carry the file, so the declaration is held once. Add the keyword shapes. Have the scanner write the not-run rows.
 
 6 resources (0 provisional).
 
@@ -363,9 +363,9 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P10. A rule is valid before it is kept: begun
 
-**Build.** The validator (catalogue.Problems) runs in the gate through go test. It checks the register and, for each rule, its record: shape, vocabularies, origins against the register, and the source form's hash. It cannot yet check the last three conditions P10 names (the rule parses, names only known fields, has a mapping for a source): they wait on the normal form and the field set, so no rule is held. The survey gave one resource for this principle: the evidence is thin.
+**Build.** The validator (catalogue.Problems) runs in the gate through go test. For each rule it checks the record (key, origins against the register, organisation from closed vocabularies, source form by hash), that the normal form is well formed and of the kind its form runs over, that it names only known fields, and that at least one shape of record maps every field it names. That a rule parses is shown by its translation, repeated by a test on every run, and, where yara and suricata are installed, by the engines themselves; CI installs libyara but not those two programs, so there the engine check is skipped and says so. For bytes and packets the 'mapping' is only the kind of artefact read. The survey gave one resource for this principle: the evidence is thin.
 
-**Next.** Check those three conditions once the normal form (P5) and the field set (P6, P8) exist, one signature method at a time.
+**Next.** Install yara and suricata in CI, so every engine check runs there; then P10 can be marked held.
 
 1 resources (0 provisional).
 
@@ -375,7 +375,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P11. A rule is tested both ways: stated
 
-**Build.** Nothing yet. The survey names sources of positive samples (salo, AttackRuleMap's method), a clean-corpus idea (yarGen-Go's goodware database) and a case for the 'no sample' status (coreSigma's 29 unverified rules of 69).
+**Build.** Nothing yet. The survey names sources of positive samples (salo, AttackRuleMap's method), a clean-corpus idea (yarGen-Go's goodware database) and a case for the 'no sample' status (coreSigma's 29 unverified rules of 69). The source of the held rules ships a sample capture for its Suricata rules (frameworks/artex/tests/artex-sample.pcap) and a script that replays it: the first candidate positive sample.
 
 **Next.** Choose a clean corpus and the cap per rule, add a 'no sample' status, and compute the Clopper-Pearson upper bound of each rule's fire rate.
 
@@ -393,7 +393,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P12. Tuning is kept apart from the rule: begun
 
-**Build.** Tuning has its own record (rule key, kind, value, reason, evidence, date), refused unless it names a rule that exists and gives its reason and its evidence. None exists, since no rule is held. Two resources hold tuning as prose (ridgeline, mthcht's YARA set); the evidence is thin.
+**Build.** Tuning has its own record (rule key, kind, value, reason, evidence, date), refused unless it names a rule that exists and gives its reason and its evidence. None exists yet: no held rule has been run over evidence. Two resources hold tuning as prose (ridgeline, mthcht's YARA set); the evidence is thin.
 
 **Next.** Extract the first tuning facts from ridgeline's and mthcht's prose once rules from those sources are held, and settle how a value is written once the normal form exists.
 
@@ -406,7 +406,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P13. Status is earned: begun
 
-**Build.** A rule record refuses a stored status. Three resources carry hand-set cautions or quality claims (agentic-attack-detections, ridgeline, mthcht's Sigma set); coreSigma's 'verified live' count is the shape wanted.
+**Build.** A rule record refuses a stored status, and a rule's version is worked out from its normal form (Rule.Version), never stored. Status itself is not worked out yet: there are no test results to take it from. Three resources carry hand-set cautions or quality claims (agentic-attack-detections, ridgeline, mthcht's Sigma set); coreSigma's 'verified live' count is the shape wanted.
 
 **Next.** Define status as a function of the latest test results, once there are tests to take it from.
 
@@ -423,7 +423,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P14. Enrichment adds, never alters: begun
 
-**Build.** A rule's enrichment (severity, reference, examine-next, technique) sits in its own block beside its logic, from a closed list. The test that removing it changes no hit waits on a rule that can be run. The first enrichment sources are named: HijackLibs, OAuthSentry, the coverage maps and the vendors' finding catalogues (the last described only).
+**Build.** A rule's enrichment (severity, description, references, false positives, confidence, classification) sits in its own block beside its logic, from a closed list; the eight held rules carry what their sources said. The test that removing it changes no hit waits on a scanner that runs the normal form. The first enrichment sources are named: HijackLibs, OAuthSentry, the coverage maps and the vendors' finding catalogues (the last described only).
 
 **Next.** Add the test that removing every enrichment changes no hit, once rules can be run.
 
@@ -439,7 +439,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P15. Every enrichment has a source: begun
 
-**Build.** Every enrichment value must name its source (upstream, maintainer or method), and a method is named if and only if the source is method. The register's checked.by follows the same pattern for each recorded fact; OAuthSentry's sources.json and mthcht's named generator are precedents.
+**Build.** Every enrichment value must name its source (upstream, maintainer or method), and a method is named if and only if the source is method. All of the held rules' enrichment is upstream: none was assigned here. The register's checked.by follows the same pattern for each recorded fact; OAuthSentry's sources.json and mthcht's named generator are precedents.
 
 **Next.** Name the methods in use, with their versions, once any enrichment is produced by one.
 
@@ -456,9 +456,9 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 ### The scanner
 
-#### P16. The scanner reads only the normal form: stated
+#### P16. The scanner reads only the normal form: begun
 
-**Build.** Not held. signatures-entry drives five external engines, each with its own rule form; it does not read the catalogue.
+**Build.** Not held. signatures-entry still drives five external engines, each with its own rule form, and does not read the catalogue. What exists is the boundary: the translators that read source forms are a separate package, and a test fails if the scanner's source ever imports them or the YAML library, so all it could read of a rule is the JSON of its normal form.
 
 **Next.** Decide where the scanner's code lives (P16's open doubt); once the normal form exists, make the scanner read only it and keep any rule logic out of its code.
 
@@ -485,9 +485,9 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 | challenge | ydkhatri/mac_apt<br>`mac-apt` | The page makes no read-only statement for the images it opens: not a guarantee P17 can borrow. |
 | challenge | cisagov/Malcolm<br>`malcolm` | The page makes no read-only statement for the captures it ingests: not a guarantee P17 can borrow. |
 
-#### P18. Same input, same findings: stated
+#### P18. Same input, same findings: begun
 
-**Build.** Not held. The scanner's summary line carries its version and a skipped count, but a finding does not name its rule's version.
+**Build.** Not held. A rule's version is worked out from its normal form (Rule.Version) and the not-run row carries it. The scanner's summary line carries its own version and a skipped count, but a finding does not name its rule's version yet.
 
 **Next.** Have each finding name the rule key and version, the scanner version, the artefact and the position, and test that two runs match.
 
@@ -501,7 +501,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P19. Nothing is skipped in silence: begun
 
-**Build.** At resource level every source whose page was not read is marked described (known only from what others say of it) or unread (not even that, so unclassified), held to ingest 'blocked' by the validator, its claims marked provisional, and listed in docs/resources.md. The scanner counts skipped items and warns on stderr, but does not report each rule not run.
+**Build.** At resource level every source whose page was not read is marked described (known only from what others say of it) or unread (not even that, so unclassified), held to ingest 'blocked' by the validator, its claims marked provisional, and listed in docs/resources.md. The not-run row (rule, version, shape, reason from a closed list, fields) is defined and computed for rules over records. The scanner counts skipped items and warns on stderr, but does not write the rows or report each rule not run.
 
 **Next.** Report every rule not run and artefact not read, each with its reason, in the findings output, and settle how 'never collected' (the auditd case) is told from 'clean'.
 
@@ -523,7 +523,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P20. The scanner runs offline: begun
 
-**Build.** The catalogue's data is embedded in the Go package (go:embed) and a test loads it from an empty directory with no network. The scanner's own rules still come from the image build.
+**Build.** The catalogue's data, including the rules and the source forms kept beside them, is embedded in the Go package (go:embed), and a test loads it from an empty directory with no network. The scanner's own rules still come from the image build.
 
 **Next.** Embed the normal-form rules the same way, state offline as a requirement (P20's doubt), and test a scan with the network off.
 
@@ -599,3 +599,18 @@ A resource that was not read, or read in part, is kept out of the catalogue and 
 | [detections-digest.rulecheck.io](https://detections-digest.rulecheck.io/)<br>`rulecheck-detections-digest` | `described` | descriptions in web search results (reletter.com, substack.com/@rulecheck, cybersectools.com): secondary, not confirmed against the site | the site itself; which repositories it tracks; terms of use; whether issues can be fetched with no network |
 | [rulehound.com](https://rulehound.com/)<br>`rulehound` | `unread` | none: host refused by the environment's network policy, and a web search found nothing about the site | what it is; what it indexes and how many rules; terms of use; whether its data can be exported |
 | [SANS-hosted shared file (Egnyte link)](https://sansorg.egnyte.com/dl/KTc16ldiqv)<br>`sans-egnyte-file` | `unread` | none: host refused by the environment's network policy, and a web search could not find the link | title, type and content; licence or terms; whether a script can fetch the file |
+
+## 6. Rules
+
+A rule over records runs on a shape of source record only if the shape maps every field the rule names (P8); the shapes it cannot run on are reported as not run, with the reason (P19), and absence of a hit there is not evidence.
+
+| Rule | Method | Form | Origins | Detects | Runs on |
+|---|---|---|---|---|---|
+| ARTEX_Operator_Binary_Strings<br>`r-2c1fe5a4bcb50d13` | signature | yara | agentic-attack-detections ARTEX_Operator_Binary_Strings | T1588.002 | file contents |
+| ARTEX_Backdoored_Console_Binary<br>`r-559d5307dcce2dca` | signature | yara | agentic-attack-detections ARTEX_Backdoored_Console_Binary | T1588.002, T1195.002 | file contents |
+| TD ARTEX user agent ARTeX<br>`r-63f8b06da74ce5c7` | signature | suricata | agentic-attack-detections 3800003 | T1595.002 | network captures |
+| Ares Minted Machine Account Created With impacket-addcomputer<br>`r-915fa09dcd404c26` | signature | sigma | agentic-attack-detections 3677dece-25bf-5667-92bc-36b7951a6616 | T1136.002 | auditd-exec, linux-command |
+| Ares Hashcat or John Session Name<br>`r-9bd7df4862f9f743` | signature | sigma | agentic-attack-detections aaf24266-6bdd-5d9d-9df3-aa25f4747675 | T1110.002 | auditd-exec, linux-command |
+| Ares Kerberos Ticket Helpers<br>`r-9d88f84959e2f4b9` | signature | sigma | agentic-attack-detections 7310d24c-036c-5a42-8cca-a94f21e26a69 | T1558.001, T1550.003 | auditd-exec, linux-command |
+| TD ARTEX user agent ARTEX-worker<br>`r-a0b000db30eab5ba` | signature | suricata | agentic-attack-detections 3800002 | T1595.002 | network captures |
+| TD ARTEX user agent artex-&lt;role>/1.0<br>`r-ac7b1410de44673a` | signature | suricata | agentic-attack-detections 3800001 | T1595.002 | network captures |

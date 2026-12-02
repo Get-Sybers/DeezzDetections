@@ -107,12 +107,26 @@
     {"term": "severity", "means": "How serious a hit is judged to be."},
     {"term": "reference", "means": "A link or citation about the rule or what it detects."},
     {"term": "examine-next", "means": "A note on what to examine next when the rule fires."},
-    {"term": "technique", "means": "A further ATT&CK technique asserted by someone other than the rule's own author."}
+    {"term": "technique", "means": "A further ATT&CK technique asserted by someone other than the rule's own author."},
+    {"term": "description", "means": "What the rule is for, in the words of its source."},
+    {"term": "false-positive", "means": "A known benign cause of a hit, as the source states it."},
+    {"term": "confidence", "means": "How sure the source is that a hit is real."},
+    {"term": "classification", "means": "The source's own classification of the rule, such as a Suricata classtype."}
   ],
   "enrichment_sources": [
     {"term": "upstream", "means": "The source the rule came from said it."},
     {"term": "maintainer", "means": "The maintainer of this catalogue assigned it."},
     {"term": "method", "means": "A named method produced it, such as a script or a model; the method is named beside it."}
+  ],
+  "classes": [
+    {"term": "process-start", "means": "A process was started: what ran, with what command line, as whom."},
+    {"term": "sudo-command", "means": "A command was run through sudo: who ran it, as whom, from where."}
+  ],
+  "not_run_reasons": [
+    {"term": "unmapped-field", "means": "The rule names a field this shape of record does not carry."},
+    {"term": "no-records-of-class", "means": "No shape of record for this platform carries the class the rule reads."},
+    {"term": "engine-missing", "means": "The engine that runs this kind of rule was not there."},
+    {"term": "artefact-unreadable", "means": "The artefact the rule reads could not be read."}
   ],
   "tuning_kinds": [
     {"term": "exclusion", "means": "A condition under which the rule is not to fire."},

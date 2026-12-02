@@ -38,9 +38,25 @@ is `0`, anything may change without notice.
   others say of them, and two (rulehound.com and a SANS-hosted file) that could
   not be identified; their hosts are refused by the environment's network policy.
   [docs/resources.md](docs/resources.md) lists them and is generated from the
-  data. **No rule is held yet**, because a rule enters only when it is valid
-  (P10) and the normal form and field set that need depends on are not defined;
-  no principle is yet `held`.
+  data. No principle is yet `held`.
+- **The first rules, and the normal form they are held in** ([`catalogue/rules/`](catalogue/rules/README.md)).
+  Eight rules from [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
+  (MIT, at a pinned commit): three Sigma, two YARA, three Suricata. Each is held in
+  its source form, unchanged and checked by hash, and in a normal form, one for each
+  kind of thing a rule runs over (records, bytes, packets) under one shared header.
+  A field set of nine fields ([`fields.json`](catalogue/fields.json), ECS spelling
+  where ECS has a leaf, Sigma aliases) and the mapping of four shapes of source
+  record onto it ([`mappings.json`](catalogue/mappings.json), transcribed from
+  `sigma_records.py`) are declared as data; a rule over records is held only if at
+  least one shape maps every field it names, and the rows for the shapes it cannot
+  run on are defined. Translators for the three methods
+  ([`catalogue/translate`](catalogue/translate/translate.go)) accept closed subsets and
+  refuse the rest by naming the construct, each checking its own work; a test
+  translates every held rule's source form again on every run and requires exactly
+  the recorded normal form, and asks the real `yara` and `suricata` where they are
+  installed. A rule's version is worked out from its normal form, never stored. A
+  test holds the scanner to never importing the translators. Dependency added:
+  `go.yaml.in/yaml/v3`, used only by the translators.
 - The Go gate godaemonhunter uses: `make conform`, `make lint` with the pinned
   golangci-lint, the structural lint, and CI with `all_green`. libyara is
   installed for goyara, and both modules are gated.

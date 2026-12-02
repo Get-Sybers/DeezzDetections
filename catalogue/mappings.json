@@ -1,0 +1,44 @@
+[
+  {
+    "shape": "auditd-exec", "parsers": ["goauditd"], "class": "process-start", "platform": "linux",
+    "from": "sigma_records.py, target auditd_exec",
+    "when": {"RecordType": ["auditd_event"], "SyscallName": ["execve", "execveat"]},
+    "fields": [
+      {"field": "process.executable", "native": "Exe"},
+      {"field": "process.command_line", "native": "Proctitle"},
+      {"field": "process.pid", "native": "PID"},
+      {"field": "process.parent.pid", "native": "PPID"},
+      {"field": "process.working_directory", "native": "Cwd"},
+      {"field": "user.name", "native": "UIDName"}
+    ]
+  },
+  {
+    "shape": "linux-command", "parsers": ["gosyslog", "gojournal", "goshell"], "class": "process-start", "platform": "linux",
+    "from": "sigma_records.py, target linux_command",
+    "when": {"RecordType": ["sudo_event", "cron_event", "shell_history"]},
+    "fields": [
+      {"field": "process.command_line", "native": "Command"},
+      {"field": "user.name", "native": "Username"}
+    ]
+  },
+  {
+    "shape": "linux-sudo", "parsers": ["gosyslog", "gojournal"], "class": "sudo-command", "platform": "linux",
+    "from": "sigma_records.py, target linux_sudo",
+    "when": {"RecordType": ["sudo_event"]},
+    "fields": [
+      {"field": "user.target.name", "native": "TargetUser"},
+      {"field": "process.command_line", "native": "Command"},
+      {"field": "process.working_directory", "native": "PWD"},
+      {"field": "process.tty_name", "native": "TTY"}
+    ]
+  },
+  {
+    "shape": "macos-command", "parsers": ["goshell"], "class": "process-start", "platform": "macos",
+    "from": "sigma_records.py, target macos_command",
+    "when": {"RecordType": ["shell_history"]},
+    "fields": [
+      {"field": "process.command_line", "native": "Command"},
+      {"field": "user.name", "native": "Username"}
+    ]
+  }
+]

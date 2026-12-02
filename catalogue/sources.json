@@ -29,7 +29,7 @@
     "platforms": ["microsoft-365", "network"],
     "artefacts": ["endpoint-telemetry", "network-capture", "file-content"],
     "licence": {"name": "MIT", "class": "permissive", "note": ""},
-    "ingest": {"mode": "candidate", "note": "Framework-specific content; it also ships WAF rules and an IOC CSV (over 1,800 indicators) that the forms tracked here do not name."},
+    "ingest": {"mode": "candidate", "note": "Eight rules are held from it (picks: catalogue/rules/picks/agentic-attack-detections.json). Framework-specific content; it also ships WAF rules and an IOC CSV (over 1,800 indicators) that the forms tracked here do not name."},
     "size": "per-framework counts only (for example ARTEX: 15 KQL hunts, 16 Sigma, 46 Suricata); total not summed",
     "activity": "113 commits; last commit date not shown",
     "offline": "git clone; the README lists release assets (Suricata .rules, Splunk .tgz, Elastic .ndjson) and a Zeek zkg install",

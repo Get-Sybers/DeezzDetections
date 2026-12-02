@@ -40,6 +40,7 @@ type vocabIndex struct {
 	ingest, relations, states, statuses          map[string]Term
 	methods, traces, enrichments                 map[string]Term
 	enrichmentSources, tuningKinds               map[string]Term
+	classes, notRunReasons                       map[string]Term
 }
 
 // Problems checks the catalogue against itself and returns what is wrong, one
@@ -68,7 +69,9 @@ func (c Catalogue) Problems() []string {
 	ids := c.checkLedger(&p, v)
 	c.checkSources(&p, v, ids)
 	c.checkIntake(&p)
-	c.checkRules(&p, v)
+	fields := c.checkFields(&p)
+	c.checkMappings(&p, v, fields)
+	c.checkRules(&p, v, fields)
 	c.checkTuning(&p, v)
 	for _, id := range c.PrinciplesWithoutSource() {
 		p.addf("principle %s: no resource is assigned to it and no gap is stated", id)
@@ -123,6 +126,9 @@ func indexVocab(v Vocab, p *problems) vocabIndex {
 		enrichments:       indexTerms(p, "enrichments", v.Enrichments),
 		enrichmentSources: indexTerms(p, "enrichment_sources", v.EnrichmentSources),
 		tuningKinds:       indexTerms(p, "tuning_kinds", v.TuningKinds),
+
+		classes:       indexTerms(p, "classes", v.Classes),
+		notRunReasons: indexTerms(p, "not_run_reasons", v.NotRunReasons),
 	}
 	for _, group := range []struct {
 		name  string

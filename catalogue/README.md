@@ -1,10 +1,11 @@
 # `catalogue` — the register of sources, and the ledger of principles
 
-The first layer of the catalogue ([PRINCIPLES.md](../PRINCIPLES.md), P1–P4 and
-P10–P15). **No rule is held here yet.** What is held is the ground the first rule
-will stand on: where each upstream resource came from and under what terms, how it
-is organised, what may be done with it, and where it bears on each of the twenty
-principles, so that no resource is left behind and no principle is ignored.
+The catalogue ([PRINCIPLES.md](../PRINCIPLES.md)): where each upstream resource came
+from and under what terms, how it is organised, what may be done with it, and where
+it bears on each of the twenty principles, so that no resource is left behind and no
+principle is ignored; and the rules brought in from the sources whose licence allows
+it. **Eight rules are held** (three Sigma, two YARA, three Suricata), each in its
+source form and in the normal form the scanner will read.
 
 The result, read as a document: [docs/resources.md](../docs/resources.md). It is
 generated from this folder, and a test fails when the two differ.
@@ -15,8 +16,11 @@ generated from this folder, and a test fails when the two differ.
 | [`sources.json`](sources.json) | The register: one entry per resource, with a stored key, every URL that reaches it, its licence as read, how it may be used, how its facts were checked, and its assignments to principles | P1, P2, P3, P4, P19 |
 | [`principles.json`](principles.json) | The ledger: for each principle its status (stated, begun, held), what exists for it now and what comes next | all twenty |
 | [`intake/`](intake/) | The lists of resources as they were handed over, verbatim, with their provenance | P1, P2 |
-| [`rules/`](rules/README.md) | The rules, one record each, with their source forms kept unchanged beside them. **Empty**: see below | P1–P5, P13–P15 |
-| [`tuning/`](tuning/README.md) | Exclusions and thresholds, each its own fact with its reason and evidence. Empty, since no rule is held | P12 |
+| [`fields.json`](fields.json) | The normal record fields: nine, with ECS's spelling where ECS has a leaf of the same meaning and Sigma's spellings as aliases | P6 |
+| [`mappings.json`](mappings.json) | How each shape of source record carries those fields, declared in one place | P8 |
+| [`rules/`](rules/README.md) | The rules, one record each, with their source forms kept unchanged beside them, and the picks that chose them | P1–P6, P10, P13–P15 |
+| [`translate/`](translate/translate.go) | The translators that put Sigma, YARA and Suricata rules into the normal form, and the command that ingests them. A build-time tool: the scanner may not import it | P5, P16 |
+| [`tuning/`](tuning/README.md) | Exclusions and thresholds, each its own fact with its reason and evidence. None yet | P12 |
 
 ## What the gate checks
 
@@ -37,6 +41,11 @@ generated from this folder, and a test fails when the two differ.
 - a rule or a tuning fact breaks the record (a stored status, an origin the
   register does not allow in, a source form that is missing or changed, an
   enrichment without its source, tuning without its reason and evidence);
+- a rule's normal form is malformed, names a field that is not in the field set, or
+  could run on no source (no shape of record maps every field it names);
+- a held rule's source form no longer translates to exactly its recorded normal form
+  (and, where `yara` and `suricata` are installed, an engine refuses it);
+- the scanner's source imports a translator or the YAML library;
 - docs/resources.md differs from what the data renders.
 
 The data is embedded in the Go package (`go:embed`), so it loads from an empty
@@ -50,10 +59,9 @@ directory with no network (P20).
   say of it, naming where) or `unread` (not even that, so role `unclassified`); set
   its licence class `unverified`, its ingest `blocked`, and start every reason with
   "Provisional". Then regenerate the document.
-- **A rule.** Not yet: a rule enters only when it is valid (P10), and the last three
-  conditions of that (it parses, names only known fields, has a mapping for a
-  source) need the normal form and the field set. The record it will be held in is
-  ready and checked ([`rules/`](rules/README.md)).
+- **A rule.** Add the source to the register as a `candidate` first; record the
+  choice in `rules/picks/`; run the `ingest` command ([`rules/`](rules/README.md)).
+  It translates whole or refuses, naming the construct, and checks the catalogue.
 - **A principle.** Add it to PRINCIPLES.md, then to `principles.json`: the gate
   fails until both agree and a resource, or a stated `gap`, accounts for it.
 - **A term.** Add it to `vocab.json` with its definition. A term nobody defined
@@ -66,8 +74,11 @@ go test ./catalogue -run TestResourcesDoc -update      # rewrite docs/resources.
 
 ## What it does not claim
 
-Statuses are conservative: `begun` means the validator enforces part of the
-principle, for P1–P4, P10, P19 and P20 on the register of resources and for
-P12–P15 on the rule record; none is `held`, because no rule is in the catalogue.
+Statuses are conservative: `begun` means something enforces part of the principle;
+none is `held`. P5 is decided as one normal form for each kind of thing a rule runs
+over, not one in all, and PRINCIPLES.md's wording is left for the maintainer to
+amend. The translators accept closed subsets and refuse the rest, so most of the
+surveyed corpora cannot come in yet; the refusal rate is to be measured as they are
+widened.
 Ingest postures are provisional, pending the maintainer's review of each licence. This folder records licence facts and links; it carries no upstream rule
 text, so [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) is unchanged.

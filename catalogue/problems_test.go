@@ -25,11 +25,12 @@ func valid() Catalogue {
 			Forms: []Term{
 				{Term: "sigma", Means: "sigma", Kind: "rule", Over: "records"},
 				{Term: "yara", Means: "yara", Kind: "rule", Over: "bytes"},
+				{Term: "suricata", Means: "suricata", Kind: "rule", Over: "packets"},
 				{Term: "markdown", Means: "markdown", Kind: "data"},
 				{Term: "none", Means: "nothing", Kind: "data"},
 			},
-			Platforms: []Term{term("windows"), term("any")},
-			Artefacts: []Term{term("event-log"), term("none")},
+			Platforms: []Term{term("windows"), term("linux"), term("network"), term("any")},
+			Artefacts: []Term{term("event-log"), term("file-content"), term("network-capture"), term("none")},
 			Licences: []Term{
 				{Term: "permissive", Means: "permissive", Ingest: []string{"candidate", "none", "blocked"}},
 				{Term: "copyleft", Means: "copyleft", Ingest: []string{"none", "blocked"}},
@@ -45,7 +46,19 @@ func valid() Catalogue {
 			Enrichments:       []Term{term("severity")},
 			EnrichmentSources: []Term{term("upstream"), term("maintainer"), term("method")},
 			TuningKinds:       []Term{term("exclusion")},
+			Classes:           []Term{term("process-start")},
+			NotRunReasons:     []Term{term("unmapped-field"), term("no-records-of-class")},
 		},
+		Fields: []Field{
+			{Name: "process.command_line", Type: "string", ECS: "process.command_line", Sigma: []string{"CommandLine"}, Means: "the command line"},
+			{Name: "process.pid", Type: "int", Sigma: []string{"ProcessId"}, Means: "the process id"},
+			{Name: "process.parent.executable", Type: "string", Sigma: []string{"ParentImage"}, Means: "the parent's executable"},
+		},
+		Mappings: []Mapping{{
+			Shape: "win-process", Parsers: []string{"parser"}, Class: "process-start", Platform: "windows", From: "a test",
+			When:   map[string][]string{"EventID": {"1"}},
+			Fields: []FieldMap{{Field: "process.command_line", Native: "CommandLine"}, {Field: "process.pid", Native: "ProcessId"}},
+		}},
 		Sources: []Source{
 			{
 				Key: "alpha", Name: "Alpha", URLs: []string{urlAlpha}, Summary: "a rule corpus",
@@ -72,6 +85,17 @@ func valid() Catalogue {
 		},
 		Intake: []Intake{{Name: "a.txt", Note: []string{"from a test"}, URLs: []string{urlAlpha, urlBeta, urlBeta}}},
 	}
+}
+
+// formNamed finds a form in a fixture's vocabulary by its term, so that a test
+// does not depend on where the fixture lists it.
+func formNamed(c *Catalogue, term string) *Term {
+	for i := range c.Vocab.Forms {
+		if c.Vocab.Forms[i].Term == term {
+			return &c.Vocab.Forms[i]
+		}
+	}
+	panic("no form " + term)
 }
 
 func joined(c Catalogue) string { return strings.Join(c.Problems(), "\n") }
@@ -188,9 +212,9 @@ func TestProblems(t *testing.T) {
 		{"empty vocabulary", func(c *Catalogue) { c.Vocab.Artefacts = nil }, "vocab artefacts: empty"},
 		{"role allows no ingest", func(c *Catalogue) { c.Vocab.Roles[0].Ingest = nil }, `vocab roles "rule-corpus": lists no ingest posture it allows`},
 		{"role allows an unknown ingest", func(c *Catalogue) { c.Vocab.Roles[0].Ingest = []string{"candidate", "yolo"} }, `allows ingest "yolo", which is not in the ingest vocabulary`},
-		{"form of no kind", func(c *Catalogue) { c.Vocab.Forms[2].Kind = "" }, `vocab forms "markdown": kind "" is not rule, program, data or config`},
+		{"form of no kind", func(c *Catalogue) { formNamed(c, "markdown").Kind = "" }, `vocab forms "markdown": kind "" is not rule, program, data or config`},
 		{"rule form that runs over nothing", func(c *Catalogue) { c.Vocab.Forms[0].Over = "" }, `vocab forms "sigma": a rule form says what it runs over`},
-		{"data form that runs over something", func(c *Catalogue) { c.Vocab.Forms[2].Over = "bytes" }, `vocab forms "markdown": only a rule form has an over`},
+		{"data form that runs over something", func(c *Catalogue) { formNamed(c, "markdown").Over = "bytes" }, `vocab forms "markdown": only a rule form has an over`},
 		{"two relations with one initial", func(c *Catalogue) { c.Vocab.Relations = append(c.Vocab.Relations, Term{Term: "input-two", Means: "m"}) }, `"input" and "input-two" start with the same letter`},
 		{"no sources", func(c *Catalogue) { c.Sources = nil }, "sources: the register is empty"},
 	}

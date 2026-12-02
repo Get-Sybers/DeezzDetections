@@ -24,10 +24,16 @@ func validRule() Rule {
 			Source: "alpha", ID: "id-1", Path: "rules/one.yml", Version: "abc123",
 			Retrieved: "2026-12-02", Author: "A. Author", Licence: "MIT",
 		}},
-		Detects:    Detects{Techniques: []string{"T1003.001"}},
-		Artefacts:  []string{"event-log"},
-		Platforms:  []string{"windows"},
-		Logic:      Logic{Source: SourceForm{File: "source/one.yml", SHA256: sum(sourceText)}},
+		Detects:   Detects{Techniques: []string{"T1003.001"}},
+		Artefacts: []string{"event-log"},
+		Platforms: []string{"windows"},
+		Logic: Logic{
+			Source: SourceForm{File: "source/one.yml", SHA256: sum(sourceText)},
+			Normal: &Normal{Over: "records", Class: "process-start", Platform: "windows", Match: &Node{Any: []Node{
+				{Field: "process.command_line", Op: "contains", Value: "mimikatz"},
+				{Field: "process.command_line", Op: "contains", Value: "sekurlsa"},
+			}}},
+		},
 		Enrichment: []Enrichment{{Field: "severity", Value: "high", Source: "upstream"}},
 	}
 }
@@ -183,6 +189,8 @@ func fixtureFS(t *testing.T, c Catalogue, extra map[string]string) fstest.MapFS 
 	put("vocab.json", c.Vocab)
 	put("sources.json", c.Sources)
 	put("principles.json", c.Ledger)
+	put("fields.json", c.Fields)
+	put("mappings.json", c.Mappings)
 	var in strings.Builder
 	for _, n := range c.Intake[0].Note {
 		in.WriteString("# " + n + "\n")

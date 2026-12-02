@@ -128,6 +128,8 @@ func TestLoadRejects(t *testing.T) {
 			"vocab.json":      {Data: []byte(`{}`)},
 			"sources.json":    {Data: []byte(`[]`)},
 			"principles.json": {Data: []byte(`[]`)},
+			"fields.json":     {Data: []byte(`[]`)},
+			"mappings.json":   {Data: []byte(`[]`)},
 			"intake/a.txt":    {Data: []byte("# note\nhttps://example.com/a\n")},
 		}
 	}

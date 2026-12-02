@@ -1,16 +1,62 @@
 # Third-party notices
 
-What the `signatures` image build fetches through this repository's fetchers
-and converters, and under whose terms. **This repository ships none of the
-content below yet**: it carries only fetchers (URLs, commit pins, sha256
-manifests) and converters. The content lands inside the image, which
-[GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) builds. Whoever
-publishes a built image is redistributing what it bakes, and these terms then
-bind them.
+What this repository holds of other people's work, and under whose terms.
 
-That changes once the catalogue holds rules itself ([PRINCIPLES.md](PRINCIPLES.md),
-P1 and P2): each rule brought in carries its source, author, licence and
-upstream version, and its licence then binds this repository too.
+**Rules held in the catalogue** are the one thing it ships: they are described
+first, with the notice their licence requires. **Everything else below is only
+fetched** by this repository's fetchers and converters when the `signatures`
+image is built (URLs, commit pins, sha256 manifests; the content lands inside
+the image, which [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz)
+builds). Whoever publishes a built image is redistributing what it bakes, and
+these terms then bind them.
+
+Each rule the catalogue holds carries its source, author, licence and upstream
+version ([PRINCIPLES.md](PRINCIPLES.md), P1 and P2), and its licence binds this
+repository too. A rule is brought in only from a source whose licence the
+register ([`catalogue/sources.json`](catalogue/sources.json)) marks as allowing
+it; sources under copyleft, source-available, unstated or conflicting terms are
+at most fetched, never stored here.
+
+## Rules held in the catalogue — ThreatDefence/agentic-attack-detections (MIT)
+
+Eight rules, taken from
+[ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
+at commit `9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788`, retrieved 2026-12-02: three
+Sigma rules (`frameworks/ares/sigma/process_creation/`), two YARA rules
+(`frameworks/artex/yara/artex.yar`) and three Suricata rules
+(`frameworks/artex/suricata/artex.rules`, sids 3800001 to 3800003). Each is kept
+twice: as its source wrote it, unchanged, under
+[`catalogue/rules/source/`](catalogue/rules/source/), and in the normal form in
+its record under [`catalogue/rules/`](catalogue/rules/README.md). Each record
+names its upstream path, id, author and licence. The choice of rules is recorded
+in [`catalogue/rules/picks/`](catalogue/rules/picks/agentic-attack-detections.json).
+
+The licence is MIT, and its notice, which must stay with these rules, reads:
+
+> MIT License
+>
+> Copyright (c) 2026 ThreatDefence Pty Ltd and contributors
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
+The Suricata rules name no author; their records say so, and give the
+licence's copyright holder.
 
 ## DetectRaptor YARA content — fetched at the `signatures` image build
 
@@ -85,3 +131,11 @@ layered:
 (BSD-3-Clause) through [hillu/go-yara](https://github.com/hillu/go-yara)
 (BSD-2-Clause, the `go.mod` pin). The image installs libyara from Debian, with
 its copyright file.
+
+## go.yaml.in/yaml/v3 — linked by the translators, not by the scanner
+
+[`catalogue/translate`](catalogue/translate/translate.go) reads Sigma rules with
+[go.yaml.in/yaml/v3](https://github.com/yaml/go-yaml) (MIT, with parts under
+Apache-2.0; its `LICENSE` and `NOTICE` travel with the module). It is a
+build-time tool: `signatures-entry` does not import it, and a test
+(`boundary_test.go`) fails if it ever does.

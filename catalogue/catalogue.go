@@ -26,7 +26,7 @@ import (
 	"strings"
 )
 
-//go:embed vocab.json sources.json principles.json intake rules tuning
+//go:embed vocab.json sources.json principles.json fields.json mappings.json intake rules tuning
 var files embed.FS
 
 // Term is one member of a closed vocabulary (P4).
@@ -56,6 +56,10 @@ type Vocab struct {
 	Enrichments       []Term `json:"enrichments"`
 	EnrichmentSources []Term `json:"enrichment_sources"`
 	TuningKinds       []Term `json:"tuning_kinds"`
+
+	// for the normal form
+	Classes       []Term `json:"classes"`
+	NotRunReasons []Term `json:"not_run_reasons"`
 }
 
 // Licence is the terms a source is under, as read.
@@ -127,12 +131,14 @@ type Intake struct {
 
 // Catalogue is everything the package holds.
 type Catalogue struct {
-	Vocab   Vocab
-	Sources []Source
-	Ledger  []Principle
-	Intake  []Intake
-	Rules   []Rule   // one file each under rules/; none yet
-	Tuning  []Tuning // one file each under tuning/; none yet
+	Vocab    Vocab
+	Sources  []Source
+	Ledger   []Principle
+	Intake   []Intake
+	Fields   []Field   // the normal record fields (P6)
+	Mappings []Mapping // how each shape of source record carries them (P8)
+	Rules    []Rule    // one file each under rules/; none yet
+	Tuning   []Tuning  // one file each under tuning/; none yet
 
 	// fsys is where it was loaded from, so that the source forms kept beside
 	// the rules can be checked; nil for a catalogue built in code.
@@ -147,7 +153,7 @@ func notRead(state string) bool { return state == "described" || state == "unrea
 func Embedded() (Catalogue, error) { return Load(files) }
 
 // Load reads a catalogue from fsys: vocab.json, sources.json, principles.json,
-// the *.txt files under intake/, and the *.json files under rules/ and
+// fields.json, mappings.json, the *.txt files under intake/, and the *.json files under rules/ and
 // tuning/ (one record each; a missing directory means none). Unknown fields
 // are an error, so a misspelt field cannot pass as an empty one.
 func Load(fsys fs.FS) (Catalogue, error) {
@@ -159,6 +165,8 @@ func Load(fsys fs.FS) (Catalogue, error) {
 		{"vocab.json", &c.Vocab},
 		{"sources.json", &c.Sources},
 		{"principles.json", &c.Ledger},
+		{"fields.json", &c.Fields},
+		{"mappings.json", &c.Mappings},
 	} {
 		if err := readJSON(fsys, f.name, f.into); err != nil {
 			return Catalogue{}, err

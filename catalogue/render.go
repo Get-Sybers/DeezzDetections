@@ -12,9 +12,12 @@ type doc struct{ strings.Builder }
 
 func (d *doc) f(format string, args ...any) { fmt.Fprintf(&d.Builder, format, args...) }
 
-// cell makes text safe inside a Markdown table cell.
+// cell makes text safe inside a Markdown table cell: a pipe would end the cell,
+// a newline the row, and a less-than sign followed by a word would be read as an
+// HTML tag and vanish, as artex-<role> would.
 func cell(s string) string {
 	s = strings.ReplaceAll(s, "|", `\|`)
+	s = strings.ReplaceAll(s, "<", "&lt;")
 	return strings.ReplaceAll(s, "\n", " ")
 }
 
@@ -377,7 +380,7 @@ func (c Catalogue) writeRules(d *doc) {
 	if len(c.Rules) == 0 {
 		return
 	}
-	d.f("\n## 6. Rules\n\n| Rule | Method | Form | Origins | Detects |\n|---|---|---|---|---|\n")
+	d.f("\n## 6. Rules\n\nA rule over records runs on a shape of source record only if the shape maps every field the rule names (P8); the shapes it cannot run on are reported as not run, with the reason (P19), and absence of a hit there is not evidence.\n\n| Rule | Method | Form | Origins | Detects | Runs on |\n|---|---|---|---|---|---|\n")
 	rules := slices.Clone(c.Rules)
 	slices.SortFunc(rules, func(a, b Rule) int { return cmp.Compare(a.Key, b.Key) })
 	for i := range rules {
@@ -386,7 +389,32 @@ func (c Catalogue) writeRules(d *doc) {
 		for _, o := range r.Origins {
 			origins = append(origins, o.Source+" "+o.ID)
 		}
-		d.f("| %s<br>`%s` | %s | %s | %s | %s |\n", cell(r.Title), r.Key, r.Method, r.Form,
-			cell(strings.Join(origins, "; ")), cell(strings.Join(append(slices.Clone(r.Detects.Techniques), r.Detects.Traces...), ", ")))
+		d.f("| %s<br>`%s` | %s | %s | %s | %s | %s |\n", cell(r.Title), r.Key, r.Method, r.Form,
+			cell(strings.Join(origins, "; ")), cell(strings.Join(append(slices.Clone(r.Detects.Techniques), r.Detects.Traces...), ", ")),
+			cell(c.runsOn(r)))
 	}
+}
+
+// runsOn says where a rule can run: for a rule over records, the shapes of
+// record that map every field it names.
+func (c Catalogue) runsOn(r *Rule) string {
+	n := r.Logic.Normal
+	switch {
+	case n == nil:
+		return "nowhere: no normal form"
+	case n.Over == "bytes":
+		return "file contents"
+	case n.Over == "packets":
+		return "network captures"
+	}
+	var shapes []string
+	for _, cv := range c.Coverage(r) {
+		if cv.Runs {
+			shapes = append(shapes, cv.Shape)
+		}
+	}
+	if len(shapes) == 0 {
+		return "nowhere"
+	}
+	return strings.Join(shapes, ", ")
 }

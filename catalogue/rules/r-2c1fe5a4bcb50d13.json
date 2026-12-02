@@ -1,0 +1,227 @@
+{
+  "key": "r-2c1fe5a4bcb50d13",
+  "title": "ARTEX_Operator_Binary_Strings",
+  "method": "signature",
+  "form": "yara",
+  "origins": [
+    {
+      "source": "agentic-attack-detections",
+      "id": "ARTEX_Operator_Binary_Strings",
+      "path": "frameworks/artex/yara/artex.yar",
+      "version": "9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788",
+      "retrieved": "2026-12-02",
+      "author": "ThreatDefence",
+      "licence": "MIT"
+    }
+  ],
+  "changes": [],
+  "detects": {
+    "techniques": [
+      "T1588.002"
+    ]
+  },
+  "artefacts": [
+    "file-content"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "logic": {
+    "source": {
+      "file": "source/r-2c1fe5a4bcb50d13.yar",
+      "sha256": "c911a53610e61e454bb1146c867ee954695ade96099da4d9139c4a86adccce80"
+    },
+    "normal": {
+      "over": "bytes",
+      "strings": [
+        {
+          "id": "$go",
+          "kind": "text",
+          "value": "Go build ID:",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ua1",
+          "kind": "text",
+          "value": "artex-pentest/1.0",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ua2",
+          "kind": "text",
+          "value": "artex-readonly/1.0",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ua3",
+          "kind": "text",
+          "value": "artex-verify/1.0",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ua4",
+          "kind": "text",
+          "value": "ARTEX-worker/1.0",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ua5",
+          "kind": "text",
+          "value": "artex-enrich/1.0",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ua6",
+          "kind": "text",
+          "value": "spa-api-recon",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$fn1",
+          "kind": "text",
+          "value": "list_findings",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$fn2",
+          "kind": "text",
+          "value": "record_fact",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$fn3",
+          "kind": "text",
+          "value": "shell_send",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ph1",
+          "kind": "text",
+          "value": "%ARTEX_PROBE_UNSET%",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ph2",
+          "kind": "text",
+          "value": "zzz-nonexistent-xyz123",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$ph3",
+          "kind": "text",
+          "value": "artex_control_marker_zz9q",
+          "mods": [
+            "ascii"
+          ]
+        }
+      ],
+      "condition": {
+        "and": [
+          {
+            "filesize": {
+              "op": "\u003c",
+              "value": "150MB"
+            }
+          },
+          {
+            "str": "$go"
+          },
+          {
+            "or": [
+              {
+                "of": {
+                  "min": 2,
+                  "set": [
+                    "$ua*"
+                  ]
+                }
+              },
+              {
+                "and": [
+                  {
+                    "of": {
+                      "all": true,
+                      "set": [
+                        "$fn*"
+                      ]
+                    }
+                  },
+                  {
+                    "of": {
+                      "min": 1,
+                      "set": [
+                        "$ua*",
+                        "$ph*"
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "of": {
+                      "min": 1,
+                      "set": [
+                        "$ph*"
+                      ]
+                    }
+                  },
+                  {
+                    "of": {
+                      "min": 1,
+                      "set": [
+                        "$ua*"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "enrichment": [
+    {
+      "field": "description",
+      "value": "ARTEX operator binary or worker: Go program carrying ARTEX user agents, tool function names or probe placeholders",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks",
+      "source": "upstream"
+    },
+    {
+      "field": "confidence",
+      "value": "medium",
+      "source": "upstream"
+    }
+  ]
+}

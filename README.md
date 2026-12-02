@@ -15,11 +15,9 @@ form** and **the scanner**. Each states what would show it to be wrong.
 
 This repository starts as the signatures lane of
 [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz), moved here with its
-history. **No principle is held yet.** The principles are stated before the
-first rule is brought in, and the work ahead brings the code in line with them.
-Eleven are begun, none held: seven at the level of the register of sources
-(P1–P4, P10, P19, P20) and four (P12–P15) at the level of the record a rule will
-be held in, which no rule fills yet. The ledger in
+history. **No principle is held yet.** The principles were stated before the
+first rule was brought in, and the work ahead brings the code in line with them.
+Sixteen are begun, none held: the ledger in
 [`catalogue/principles.json`](catalogue/principles.json) says, for each of the
 twenty, what exists and what comes next.
 
@@ -28,8 +26,8 @@ What is here today, by part:
 | Part | What exists | Files |
 |---|---|---|
 | Scanner | `signatures-entry`, a static Go dispatcher that drives five engines, one sub-tool each: YARA, Suricata, Hayabusa, Zircolite, and `goyara` over gomount's tar stream for disk images and UAC collections | [`main.go`](main.go), [`batch.go`](batch.go), [`contract.yml`](contract.yml), [`scan-list.sh`](scan-list.sh), [`goyara/`](goyara/README.md) |
-| Normal form | A first, narrow mapping: SigmaHQ rules fitted onto goDaemonhunter's native record fields through declared pySigma pipelines. A rule that needs a field the records lack is dropped and counted, not half-matched | [`sigma_records.py`](sigma_records.py) |
-| Catalogue | The register of upstream sources, begun: 38 resources from [issue 3](https://github.com/Get-Sybers/DeezzDetections/issues/3) categorised, each with its licence, what may be done with it and its place among the twenty principles, and the record a rule will be held in (shared by every detection method), held to that by a validator in the gate. **No rule is held yet**: the rules are still fetched and converted at image build | [`catalogue/`](catalogue/README.md), [docs/resources.md](docs/resources.md); [`detectraptor.py`](detectraptor.py) (YARA), [`suricata_rules.py`](suricata_rules.py) (ET Open), SigmaHQ at a pinned commit |
+| Normal form | One normal form for each kind of thing a rule runs over (records, bytes, packets), the nine-field set for records, and the mapping of four shapes of source record onto it, declared as data; translators for Sigma, YARA and Suricata that translate whole or refuse. Alongside, the older build-time fitting of SigmaHQ onto goDaemonhunter's fields | [`catalogue/fields.json`](catalogue/fields.json), [`mappings.json`](catalogue/mappings.json), [`catalogue/translate/`](catalogue/translate/translate.go); [`sigma_records.py`](sigma_records.py) |
+| Catalogue | The register of upstream sources (38 resources from [issue 3](https://github.com/Get-Sybers/DeezzDetections/issues/3), each categorised, with its licence, what may be done with it and its place among the twenty principles) and **eight rules** held from one MIT source, each as it was written and in the normal form, with its origin. The rest of the rules the image uses are still fetched and converted at image build | [`catalogue/`](catalogue/README.md), [docs/resources.md](docs/resources.md); [`detectraptor.py`](detectraptor.py) (YARA), [`suricata_rules.py`](suricata_rules.py) (ET Open), SigmaHQ at a pinned commit |
 
 How to drive the scanner today (sub-tools, environment, output, exit codes):
 [docs/signatures-entry.md](docs/signatures-entry.md).

@@ -1,0 +1,11 @@
+[
+  {"name": "process.executable", "type": "string", "ecs": "process.executable", "sigma": ["Image"], "means": "The path of the executable a process runs."},
+  {"name": "process.command_line", "type": "string", "ecs": "process.command_line", "sigma": ["CommandLine", "COMMAND"], "means": "The full command line of a process, or of a command run through sudo."},
+  {"name": "process.pid", "type": "int", "ecs": "process.pid", "sigma": ["ProcessId"], "means": "The process id."},
+  {"name": "process.parent.pid", "type": "int", "ecs": "process.parent.pid", "sigma": ["ParentProcessId"], "means": "The process id of the parent."},
+  {"name": "process.parent.executable", "type": "string", "ecs": "process.parent.executable", "sigma": ["ParentImage"], "means": "The path of the executable of a process's parent. No source maps it yet, so a rule that names it cannot run."},
+  {"name": "process.working_directory", "type": "string", "ecs": "process.working_directory", "sigma": ["CurrentDirectory", "PWD"], "means": "The directory a process, or a sudo command, ran in."},
+  {"name": "process.tty_name", "type": "string", "sigma": ["TTY"], "means": "The terminal a sudo command was typed at, as a plain string. ECS has no such leaf: its process.tty is an object."},
+  {"name": "user.name", "type": "string", "ecs": "user.name", "sigma": ["User"], "means": "The user a process ran as, or who ran a command."},
+  {"name": "user.target.name", "type": "string", "ecs": "user.target.name", "sigma": ["USER"], "means": "The user a sudo command ran as."}
+]

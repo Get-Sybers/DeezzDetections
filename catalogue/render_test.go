@@ -106,6 +106,9 @@ func TestCellEscapes(t *testing.T) {
 	if got, want := cell("a|b\nc"), `a\|b c`; got != want {
 		t.Errorf("cell = %q, want %q", got, want)
 	}
+	if got, want := cell("artex-<role>/1.0"), "artex-&lt;role>/1.0"; got != want {
+		t.Errorf("cell = %q, want %q: an angle bracket must not be read as a tag", got, want)
+	}
 }
 
 func TestMarkdownOfAFixture(t *testing.T) {
