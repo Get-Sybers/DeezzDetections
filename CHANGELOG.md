@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes are documented here, following
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version
+is `0`, anything may change without notice.
+
+## [Unreleased]
+
+### Added
+- **The repository, from GoDFIR-toolz's signatures lane.** The `signatures/`
+  folder of [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) at
+  `55678a0` moved here with its history (`git subtree split`):
+  `signatures-entry` and its five sub-tools (YARA, Suricata, Hayabusa,
+  Zircolite, the gomount→goyara scan), `goyara`, and the build-time rule
+  fetchers and converters. Its earlier changes are recorded in GoDFIR-toolz's
+  CHANGELOG, up to the `signatures v0.4.0` image.
+- [`PRINCIPLES.md`](PRINCIPLES.md): the principles the repository is to rest
+  on, for the catalogue, the normal form and the scanner. Each is stated with
+  its basis and what would show it wrong. None is held yet.
+- The Go gate godaemonhunter uses: `make conform`, `make lint` with the pinned
+  golangci-lint, the structural lint, and CI with `all_green`. libyara is
+  installed for goyara, and both modules are gated.
+
+### Changed
+- The module paths are now `github.com/Get-Sybers/DeezzDetections` and
+  `github.com/Get-Sybers/DeezzDetections/goyara`.
+- goyara's end-to-end test installs gomount from its published module
+  (`GOMOUNT_VERSION`, default the image's 0.4.0). `GOMOUNT_DIR` still builds
+  it from a local checkout.
+
+### Fixed
+- The code now passes golangci-lint, with no change in behaviour:
+  - errors are matched with `errors.As` and `errors.Is`, not type assertions;
+  - ignored errors are discarded explicitly;
+  - unused code is removed;
+  - goyara no longer names the deprecated `tar.TypeRegA`, which the tar
+    reader already reports as `TypeReg`.
+
+### Removed
+- The image's `Dockerfile` and its contract test with fixtures. GoDFIR-toolz
+  builds and tests the image, as it does for godaemonhunter.

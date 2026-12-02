@@ -1,5 +1,7 @@
 # DeezzDetections
 
+*De-fections: detect the thing.*
+
 One repository of DFIR detections, consolidated, validated, tuned and
 enriched, held in one normal form, and run by one scanner against any artefact
 an examiner holds. It exists so that an examiner can rely on a hit, and on the
