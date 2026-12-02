@@ -1,0 +1,96 @@
+{
+  "key": "r-9bd7df4862f9f743",
+  "title": "Ares Hashcat or John Session Name",
+  "method": "signature",
+  "form": "sigma",
+  "origins": [
+    {
+      "source": "agentic-attack-detections",
+      "id": "aaf24266-6bdd-5d9d-9df3-aa25f4747675",
+      "path": "frameworks/ares/sigma/process_creation/proc_creation_lnx_ares_crack_sessions.yml",
+      "version": "9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788",
+      "retrieved": "2026-12-02",
+      "author": "ThreatDefence",
+      "licence": "MIT"
+    }
+  ],
+  "changes": [],
+  "detects": {
+    "techniques": [
+      "T1110.002"
+    ]
+  },
+  "artefacts": [
+    "event-log"
+  ],
+  "platforms": [
+    "linux"
+  ],
+  "logic": {
+    "source": {
+      "file": "source/r-9bd7df4862f9f743.yml",
+      "sha256": "1b91bdcce6590df41f827427bebc4807ee64603facb971ea665e73ddd446ad51"
+    },
+    "normal": {
+      "over": "records",
+      "class": "process-start",
+      "platform": "linux",
+      "match": {
+        "any": [
+          {
+            "field": "process.command_line",
+            "op": "contains",
+            "value": "--session ares-hc-"
+          },
+          {
+            "field": "process.command_line",
+            "op": "contains",
+            "value": "--session=ares-hc-"
+          },
+          {
+            "field": "process.command_line",
+            "op": "contains",
+            "value": "--session=ares-jtr-"
+          },
+          {
+            "field": "process.command_line",
+            "op": "contains",
+            "value": "--session ares-jtr-"
+          }
+        ]
+      }
+    }
+  },
+  "enrichment": [
+    {
+      "field": "severity",
+      "value": "medium",
+      "source": "upstream"
+    },
+    {
+      "field": "description",
+      "value": "Detects the cracker role of Ares (dreadnode/ares). Every hashcat job runs as nice -n \u003cadj\u003e hashcat ... --session\nares-hc-\u003cpid\u003e-\u003cseq\u003e --restore-disable --potfile-disable, and every John job with --session=ares-jtr-\u003cpid\u003e-\u003cseq\u003e\n(ares-tools/src/cracker.rs:18-30,100-108,854,1073).",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/cracker.rs#L18-L30",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/cracker.rs#L1073",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/ThreatDefence/agentic-attack-detections",
+      "source": "upstream"
+    },
+    {
+      "field": "false-positive",
+      "value": "Authorized Ares operations",
+      "source": "upstream"
+    }
+  ]
+}

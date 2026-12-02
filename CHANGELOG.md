@@ -18,6 +18,45 @@ is `0`, anything may change without notice.
 - [`PRINCIPLES.md`](PRINCIPLES.md): the principles the repository is to rest
   on, for the catalogue, the normal form and the scanner. Each is stated with
   its basis and what would show it wrong. None is held yet.
+- **The catalogue, begun** ([`catalogue/`](catalogue/README.md)). The 41 URLs of
+  [issue 3](https://github.com/Get-Sybers/DeezzDetections/issues/3) are held as 38
+  resources, each categorised by role, forms, platforms and artefacts from closed
+  vocabularies, with its licence as read and what may be done with it, and each
+  placed within the principles it bears on (126 assignments). A ledger accounts
+  for all twenty principles of PRINCIPLES.md: what exists for each and what comes
+  next. The record a rule will be held in is defined and checked: a stable key,
+  every origin with its licence, a change log, a detection method (signature now;
+  a linguistics model later), what it detects and reads, its source form kept
+  unchanged beside it and checked by hash, enrichment with its source, and no
+  stored status; tuning has its own record. `go test ./catalogue`, part of
+  `make conform`, fails if a URL is left behind or held twice, a resource is
+  assigned to no principle, a principle has neither a resource nor a stated gap,
+  PRINCIPLES.md and the ledger disagree, a term is outside its vocabulary, a
+  source is let in under terms its licence forbids, a source whose page was not
+  read is anything but blocked, or a rule or tuning record breaks the above.
+  Ten resources were not read in full: four in part, four described only by what
+  others say of them, and two (rulehound.com and a SANS-hosted file) that could
+  not be identified; their hosts are refused by the environment's network policy.
+  [docs/resources.md](docs/resources.md) lists them and is generated from the
+  data. No principle is yet `held`.
+- **The first rules, and the normal form they are held in** ([`catalogue/rules/`](catalogue/rules/README.md)).
+  Eight rules from [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
+  (MIT, at a pinned commit): three Sigma, two YARA, three Suricata. Each is held in
+  its source form, unchanged and checked by hash, and in a normal form, one for each
+  kind of thing a rule runs over (records, bytes, packets) under one shared header.
+  A field set of nine fields ([`fields.json`](catalogue/fields.json), ECS spelling
+  where ECS has a leaf, Sigma aliases) and the mapping of four shapes of source
+  record onto it ([`mappings.json`](catalogue/mappings.json), transcribed from
+  `sigma_records.py`) are declared as data; a rule over records is held only if at
+  least one shape maps every field it names, and the rows for the shapes it cannot
+  run on are defined. Translators for the three methods
+  ([`catalogue/translate`](catalogue/translate/translate.go)) accept closed subsets and
+  refuse the rest by naming the construct, each checking its own work; a test
+  translates every held rule's source form again on every run and requires exactly
+  the recorded normal form, and asks the real `yara` and `suricata` where they are
+  installed. A rule's version is worked out from its normal form, never stored. A
+  test holds the scanner to never importing the translators. Dependency added:
+  `go.yaml.in/yaml/v3`, used only by the translators.
 - The Go gate godaemonhunter uses: `make conform`, `make lint` with the pinned
   golangci-lint, the structural lint, and CI with `all_green`. libyara is
   installed for goyara, and both modules are gated.

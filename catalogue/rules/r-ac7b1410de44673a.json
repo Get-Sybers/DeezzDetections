@@ -1,0 +1,89 @@
+{
+  "key": "r-ac7b1410de44673a",
+  "title": "TD ARTEX user agent artex-\u003crole\u003e/1.0",
+  "method": "signature",
+  "form": "suricata",
+  "origins": [
+    {
+      "source": "agentic-attack-detections",
+      "id": "3800001",
+      "path": "frameworks/artex/suricata/artex.rules",
+      "version": "9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788",
+      "retrieved": "2026-12-02",
+      "author": "ThreatDefence Pty Ltd and contributors (the licence's copyright holder; the rule names no author)",
+      "licence": "MIT"
+    }
+  ],
+  "changes": [],
+  "detects": {
+    "techniques": [
+      "T1595.002"
+    ]
+  },
+  "artefacts": [
+    "network-capture"
+  ],
+  "platforms": [
+    "network"
+  ],
+  "logic": {
+    "source": {
+      "file": "source/r-ac7b1410de44673a.rules",
+      "sha256": "7bf5d064f09b5fab6d6178cf504cf234aaec9091c52dadb258d7b6a49cd8799c"
+    },
+    "normal": {
+      "over": "packets",
+      "action": "alert",
+      "proto": "http",
+      "src": [
+        "any",
+        "any"
+      ],
+      "dir": "-\u003e",
+      "dst": [
+        "any",
+        "any"
+      ],
+      "options": [
+        {
+          "k": "flow",
+          "v": "established,to_server"
+        },
+        {
+          "k": "http.user_agent"
+        },
+        {
+          "k": "content",
+          "v": "\"artex-\""
+        },
+        {
+          "k": "nocase"
+        },
+        {
+          "k": "fast_pattern"
+        },
+        {
+          "k": "pcre",
+          "v": "\"/artex-(readonly|pentest|audit|verify|spawn|enrich)\\//i\""
+        }
+      ]
+    }
+  },
+  "enrichment": [
+    {
+      "field": "reference",
+      "value": "url,github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/artex/source-code-signals.md",
+      "source": "upstream"
+    },
+    {
+      "field": "classification",
+      "value": "web-application-attack",
+      "source": "upstream"
+    },
+    {
+      "field": "confidence",
+      "value": "High",
+      "source": "upstream"
+    }
+  ]
+}

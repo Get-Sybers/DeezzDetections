@@ -1,0 +1,15 @@
+{
+  "source": "agentic-attack-detections",
+  "licence": "MIT",
+  "fallback_author": "ThreatDefence Pty Ltd and contributors (the licence's copyright holder; the rule names no author)",
+  "picks": [
+    {"form": "sigma", "path": "frameworks/ares/sigma/process_creation/proc_creation_lnx_ares_kerberos_helpers.yml"},
+    {"form": "sigma", "path": "frameworks/ares/sigma/process_creation/proc_creation_lnx_ares_crack_sessions.yml"},
+    {"form": "sigma", "path": "frameworks/ares/sigma/process_creation/proc_creation_lnx_ares_machine_account.yml"},
+    {"form": "yara", "path": "frameworks/artex/yara/artex.yar", "rule": "ARTEX_Operator_Binary_Strings"},
+    {"form": "yara", "path": "frameworks/artex/yara/artex.yar", "rule": "ARTEX_Backdoored_Console_Binary"},
+    {"form": "suricata", "path": "frameworks/artex/suricata/artex.rules", "sid": "3800001"},
+    {"form": "suricata", "path": "frameworks/artex/suricata/artex.rules", "sid": "3800002"},
+    {"form": "suricata", "path": "frameworks/artex/suricata/artex.rules", "sid": "3800003"}
+  ]
+}

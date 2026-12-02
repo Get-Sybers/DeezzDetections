@@ -1,0 +1,46 @@
+# Intake list: the resources named in Get-Sybers/DeezzDetections issue 3 ("resources"),
+# copied as it stood on 2026-12-02, one URL to a line, in the issue's order and with its
+# repeats. A repeated line is kept on purpose: the register folds it into one entry (P1),
+# and the validator checks that every URL here is held by exactly one entry.
+# Lines starting with # and blank lines are not URLs.
+https://github.com/frack113/SigmaForge
+https://github.com/ThreatDefence/agentic-attack-detections
+https://github.com/wietze/HijackLibs
+https://github.com/FalconForceTeam/FalconFriday
+https://github.com/mdecrevoisier/SIGMA-detection-rules
+https://github.com/WithSecureOpenSource/chainsaw
+https://github.com/splunk/salo
+https://sansorg.egnyte.com/dl/KTc16ldiqv
+https://rulehound.com/
+https://attackrulemap.com/
+https://github.com/elastic/detection-rules/tree/main/rules
+https://github.com/elastic/protections-artifacts/tree/main/yara/rules
+https://github.com/elastic/protections-artifacts/blob/main/ransomware/artifact.lua
+https://github.com/chronicle/detection-rules
+https://web.archive.org/web/20251221192935/https://github.com/ExabeamLabs/Content-Library-CIM2
+https://github.com/panther-labs/panther-analysis/tree/main/rules
+https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html
+https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-reference
+https://github.com/ridgelinecyberdefence/Enterprise-Detection-Engineering
+https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules
+https://detections-digest.rulecheck.io/
+https://github.com/Neo23x0/auditd/blob/master/audit.rules
+https://github.com/cisagov/Malcolm
+https://github.com/Neo23x0/yarGen-Go
+https://github.com/hillu/go-yara
+https://github.com/elastic/detection-rules
+https://github.com/ydkhatri/mac_apt
+https://github.com/OAuthSentry/oauthsentry.github.io
+https://github.com/mthcht/ThreatHunting-Keywords-sigma-rules
+https://github.com/microsoft/Microsoft-365-Defender-Hunting-Queries
+https://github.com/Neo23x0/signature-base
+https://github.com/SlimKQL/Hunting-Queries-Detection-Rules
+https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules
+https://github.com/krdmnbrk/AttackRuleMap
+https://github.com/ViperHawk/MITRE_Alerts
+https://github.com/mthcht/ThreatHunting-Keywords-yara-rules
+https://github.com/silascutler/awesome-docker-malware-analysis
+https://github.com/tomwechsler/Active_Directory_Advanced_Threat_Hunting
+https://github.com/iomoath/yara-scanner
+https://github.com/Nebulock-Inc/macos-coresigma
+https://github.com/horsicq/detect-it-easy

@@ -1,0 +1,96 @@
+{
+  "key": "r-9d88f84959e2f4b9",
+  "title": "Ares Kerberos Ticket Helpers",
+  "method": "signature",
+  "form": "sigma",
+  "origins": [
+    {
+      "source": "agentic-attack-detections",
+      "id": "7310d24c-036c-5a42-8cca-a94f21e26a69",
+      "path": "frameworks/ares/sigma/process_creation/proc_creation_lnx_ares_kerberos_helpers.yml",
+      "version": "9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788",
+      "retrieved": "2026-12-02",
+      "author": "ThreatDefence",
+      "licence": "MIT"
+    }
+  ],
+  "changes": [],
+  "detects": {
+    "techniques": [
+      "T1558.001",
+      "T1550.003"
+    ]
+  },
+  "artefacts": [
+    "event-log"
+  ],
+  "platforms": [
+    "linux"
+  ],
+  "logic": {
+    "source": {
+      "file": "source/r-9d88f84959e2f4b9.yml",
+      "sha256": "441c2eeb4b55039ae9598ff0a3435062d08f82c82e8458be5a3dca1a263f36cb"
+    },
+    "normal": {
+      "over": "records",
+      "class": "process-start",
+      "platform": "linux",
+      "match": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "process.command_line",
+                "op": "contains",
+                "value": "cross_realm_tgs.py"
+              },
+              {
+                "field": "process.command_line",
+                "op": "contains",
+                "value": "--in-ccache"
+              }
+            ]
+          },
+          {
+            "field": "process.command_line",
+            "op": "contains",
+            "value": "/tmp/ares-tickets/"
+          }
+        ]
+      }
+    }
+  },
+  "enrichment": [
+    {
+      "field": "severity",
+      "value": "high",
+      "source": "upstream"
+    },
+    {
+      "field": "description",
+      "value": "Detects Ares (dreadnode/ares) using forged or requested Kerberos tickets. Ares writes its cross-realm TGS helper\ncross_realm_tgs.py next to the ticket and runs python3 \u003cdir\u003e/cross_realm_tgs.py --in-ccache ... --target-realm ...\n(privesc/trust.rs:13,181-235,452-470), and keeps golden, silver and inter-realm tickets in the fixed folder\n/tmp/ares-tickets (privesc/delegation.rs:166, privesc/trust.rs:133), which shows up in tool arguments such as\nbloodyAD ccache=/tmp/ares-tickets/\u003cname\u003e.ccache.",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/privesc/trust.rs#L440-L470",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/privesc/delegation.rs#L166",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://github.com/ThreatDefence/agentic-attack-detections",
+      "source": "upstream"
+    },
+    {
+      "field": "false-positive",
+      "value": "Authorized Ares operations",
+      "source": "upstream"
+    }
+  ]
+}

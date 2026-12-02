@@ -1,0 +1,112 @@
+{
+  "key": "r-559d5307dcce2dca",
+  "title": "ARTEX_Backdoored_Console_Binary",
+  "method": "signature",
+  "form": "yara",
+  "origins": [
+    {
+      "source": "agentic-attack-detections",
+      "id": "ARTEX_Backdoored_Console_Binary",
+      "path": "frameworks/artex/yara/artex.yar",
+      "version": "9c1e78f25bfe4feb66e2d9766c2b84da8cb0a788",
+      "retrieved": "2026-12-02",
+      "author": "ThreatDefence",
+      "licence": "MIT"
+    }
+  ],
+  "changes": [],
+  "detects": {
+    "techniques": [
+      "T1588.002",
+      "T1195.002"
+    ]
+  },
+  "artefacts": [
+    "file-content"
+  ],
+  "platforms": [
+    "any"
+  ],
+  "logic": {
+    "source": {
+      "file": "source/r-559d5307dcce2dca.yar",
+      "sha256": "2045da96ff1eb9e9dc3d9a16ff9a430529bdf8a56789df3b04bd817bbe194b90"
+    },
+    "normal": {
+      "over": "bytes",
+      "strings": [
+        {
+          "id": "$go",
+          "kind": "text",
+          "value": "Go build ID:",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$captcha",
+          "kind": "text",
+          "value": "\"captcha\"",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$login",
+          "kind": "text",
+          "value": "/api/auth/login",
+          "mods": [
+            "ascii"
+          ]
+        },
+        {
+          "id": "$build",
+          "kind": "text",
+          "value": "3aC1db3gGU08O4UHbAt4J",
+          "mods": [
+            "ascii"
+          ]
+        }
+      ],
+      "condition": {
+        "and": [
+          {
+            "filesize": {
+              "op": "\u003c",
+              "value": "150MB"
+            }
+          },
+          {
+            "str": "$go"
+          },
+          {
+            "str": "$build"
+          },
+          {
+            "str": "$login"
+          },
+          {
+            "str": "$captcha"
+          }
+        ]
+      }
+    }
+  },
+  "enrichment": [
+    {
+      "field": "description",
+      "value": "Backdoored ARTEX console binary (/app/artex) from the tomicdd/artex and congdonglinux/artex images",
+      "source": "upstream"
+    },
+    {
+      "field": "reference",
+      "value": "https://e2e-assure.com/guide/artex-attacks",
+      "source": "upstream"
+    },
+    {
+      "field": "confidence",
+      "value": "low",
+      "source": "upstream"
+    }
+  ]
+}
