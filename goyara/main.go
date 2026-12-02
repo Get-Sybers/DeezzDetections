@@ -21,6 +21,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -40,7 +41,7 @@ func run(argv []string) int {
 	jsonOut := fs.String("json", "-", "write JSONL match records here; - is stdout")
 	maxBytes := fs.Int64("max-bytes", DefaultMaxBytes, "per-file scan cap in bytes")
 	if err := fs.Parse(argv); err != nil {
-		if err == flag.ErrHelp {
+		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
 		return 1

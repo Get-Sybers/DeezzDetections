@@ -1,4 +1,5 @@
-# signatures/contract.yml — the single source of truth for how DX_DFIR drives this image.
+# contract.yml — the single source of truth for how DX_DFIR drives this image
+# (embedded in signatures-entry: `signatures-entry --print-contract`).
 tool: signatures
 image: get-sybers/signatures:latest
 entrypoint: multi-tool
@@ -10,8 +11,8 @@ description: >
   summary line per run.
 subtools: [yara, suricata, hayabusa, scan, zircolite]
 components:
-  goyara: built inside this image from ./goyara (libyara via cgo); no image of its own
-  gomount: the static binary built from ../gomount, used by the scan sub-tool (and by hayabusa and zircolite to pull an image's logs)
+  goyara: built inside this image from this repository's goyara module (libyara via cgo); no image of its own
+  gomount: the static binary built from its published module (github.com/Get-Sybers/gomount), used by the scan sub-tool (and by hayabusa and zircolite to pull an image's logs)
   zircolite: the pinned Zircolite release bundle (github.com/wagga40/Zircolite, LGPL-3.0-or-later; its own Python runtime, dependencies and Sigma rulesets, each ruleset under its source's licence in rules/licenses/) at /opt/dxdfir/zircolite
   zircolite-records: SigmaHQ (DRL-1.1, LICENSE.SigmaHQ beside them) at the revision the bundle's own rulesets come from, converted at build time by sigma_records.py (pySigma's SQLite backend) onto the Go parsers' native record fields, one ruleset per record shape plus records.json, at /opt/dxdfir/zircolite/records
 

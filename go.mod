@@ -1,3 +1,3 @@
-module github.com/Get-Sybers/GoDFIR-toolz/signatures
+module github.com/Get-Sybers/DeezzDetections
 
 go 1.27.1

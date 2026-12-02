@@ -137,27 +137,6 @@ type batchFailure struct {
 	Error string `json:"error"`
 }
 
-// runFrameworkEntry is the first call in main. It answers the framework's own
-// argv (`--version`, `--print-contract`) and runs batch mode when there are no
-// arguments; it returns only when argv carries the tool's own flags, i.e. the
-// debug pass-through mode, which main then handles as before.
-func runFrameworkEntry(t batchTool) {
-	args := os.Args[1:]
-	if len(args) == 0 {
-		os.Exit(runBatch(t, os.Getenv, os.Stdout))
-	}
-	if len(args) == 1 {
-		switch strings.TrimLeft(args[0], "-") {
-		case "version":
-			fmt.Printf("%s %s\n", t.name, version)
-			os.Exit(0)
-		case "print-contract":
-			io.WriteString(os.Stdout, contractYML)
-			os.Exit(0)
-		}
-	}
-}
-
 // env reads a tool-specific variable (<PREFIX>_<suffix>), falling back to def
 // when unset or empty.
 func (c *batchConfig) env(suffix, def string) string {
@@ -174,10 +153,6 @@ func (c *batchConfig) logf(level int, format string, args ...interface{}) {
 	}
 	fmt.Fprintf(os.Stderr, c.Tool+": "+format+"\n", args...)
 }
-
-// quiet reports whether per-item progress lines are suppressed (the tools'
-// argv-mode -q equivalent).
-func (c *batchConfig) quiet() bool { return c.LogLevel < logInfo }
 
 // batchPrefix derives the SCREAMING_SNAKE_CASE variable prefix from a tool name.
 func batchPrefix(tool string) string {

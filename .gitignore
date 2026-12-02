@@ -1,3 +1,36 @@
+# Build output — `make build` writes the entry here; `go build .` in a module
+# directory emits a binary named after it.
 /signatures-entry
+/DeezzDetections
+/goyara/goyara
+
+# Go test, coverage, and profiling artifacts
 *.test
-.conform-build.log
+*.out
+coverage.*
+*.prof
+
+# Go build/test cache when localized into the tree. The default GOCACHE lives
+# under ~/.cache/go-build (outside the repo); this catches a repo-local GOCACHE
+# or tool caches. Matches only directories literally named ".cache".
+.cache/
+
+# Python bytecode and virtual environments (the build-time rule converters)
+__pycache__/
+*.pyc
+.venv/
+
+# Local-only Go workspace: a per-developer convenience for editing several
+# sibling repos at once, never committed. Each module resolves its
+# requirements as normal pinned requires from the module proxy.
+go.work
+go.work.sum
+
+# Editor / OS cruft
+.DS_Store
+*~
+.idea/
+.vscode/
+
+# Go module cache
+/.go/

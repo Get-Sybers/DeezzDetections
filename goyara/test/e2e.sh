@@ -9,8 +9,10 @@ set -u -o pipefail
 # ----------------------------------------------------------------------------- config
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GOYARA_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"          # the goyara Go module root
-REPO_DIR="$(cd "$GOYARA_DIR/../.." && pwd)"         # GoDFIR-toolz repo root
-GOMOUNT_DIR="${GOMOUNT_DIR:-$REPO_DIR/gomount}"     # the gomount Go module root
+# gomount: a local checkout when GOMOUNT_DIR is set, else its published module
+# at GOMOUNT_VERSION (the version the signatures image bakes)
+GOMOUNT_DIR="${GOMOUNT_DIR:-}"
+GOMOUNT_VERSION="${GOMOUNT_VERSION:-0.4.0}"
 WORK="${WORK:-/work}"                               # writable scratch (also holds the image)
 IMG="${IMG:-$WORK/ntfs.img}"
 SECTORS="${SECTORS:-40960}"                         # 40960 * 512 = 20 MiB superfloppy
@@ -63,9 +65,18 @@ build_binaries() {
   mkdir -p "$WORK"
   # gomount is CGO-free (it only ever EXECs ntfs-3g; here we use its userspace
   # stream verb, which links nothing external).
-  log "building gomount (CGO off) from $GOMOUNT_DIR -> $GOMOUNT_BIN"
-  ( cd "$GOMOUNT_DIR" && CGO_ENABLED=0 go build -o "$GOMOUNT_BIN" . ) \
-    || die "go build of gomount failed."
+  if [[ -n "$GOMOUNT_DIR" ]]; then
+    log "building gomount (CGO off) from $GOMOUNT_DIR -> $GOMOUNT_BIN"
+    ( cd "$GOMOUNT_DIR" && CGO_ENABLED=0 go build -o "$GOMOUNT_BIN" . ) \
+      || die "go build of gomount failed."
+  else
+    log "installing gomount v$GOMOUNT_VERSION (CGO off) -> $GOMOUNT_BIN"
+    ( cd "$WORK" && CGO_ENABLED=0 GOBIN="$(dirname "$GOMOUNT_BIN")" \
+        go install "github.com/Get-Sybers/gomount@v$GOMOUNT_VERSION" ) \
+      || die "go install of gomount v$GOMOUNT_VERSION failed."
+    [[ "$GOMOUNT_BIN" == "$(dirname "$GOMOUNT_BIN")/gomount" ]] \
+      || mv "$(dirname "$GOMOUNT_BIN")/gomount" "$GOMOUNT_BIN"
+  fi
 
   # goyara links libyara through cgo. Prefer pkg-config; fall back to -lyara with
   # the no-pkg-config build tag when the distro libyara-dev ships no yara.pc.

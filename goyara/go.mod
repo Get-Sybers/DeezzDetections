@@ -1,4 +1,4 @@
-module github.com/Get-Sybers/GoDFIR-toolz/signatures/goyara
+module github.com/Get-Sybers/DeezzDetections/goyara
 
 go 1.27.1
 
