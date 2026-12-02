@@ -34,7 +34,7 @@
 //	          WORK_DIR); Zircolite runs each log family present with its Sigma
 //	          ruleset (Windows or Linux); records = detections
 //	scan      one item per disk image, and per UAC collection (the tar.gz/tar/zip
-//	          the Unix-like Artifacts Collector writes) that `gomount identify`
+//	          that UAC writes) that `gomount identify`
 //	          confirms by content; `gomount stream <item> | goyara --rules
 //	          <rules>`; records = rule hits across the image's (the collection
 //	          host's) files
@@ -69,7 +69,7 @@ var (
 	// the baked Zircolite release: a self-contained bundle (its own Python
 	// runtime, dependencies and rulesets) under /opt/dxdfir/zircolite
 	zircoliteHome   = "/opt/dxdfir/zircolite"
-	zircoliteBinary = "/opt/dxdfir/zircolite/Zircolite"
+	zircoliteBinary = zircoliteHome + "/Zircolite"
 	// records mode's rules: SigmaHQ converted onto the Go parsers' records at
 	// build time (sigma_records.py), with the records.json manifest
 	zircoliteRecordsRules = "/opt/dxdfir/zircolite/records"
@@ -153,7 +153,7 @@ func runTool(cfg *batchConfig, dir string, name string, args ...string) (int, er
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
 	err := cmd.Run()
-	if exitErr, ok := err.(*exec.ExitError); ok {
+	if exitErr := (*exec.ExitError)(nil); errors.As(err, &exitErr) {
 		return exitErr.ExitCode(), nil
 	}
 	return 0, err
@@ -374,7 +374,7 @@ func stageImage(cfg *batchConfig, item string, selectors ...string) (string, fun
 // dirHasEvtx reports whether dir holds an .evtx anywhere below it.
 func dirHasEvtx(dir string) bool {
 	found := false
-	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
 		}
@@ -523,7 +523,7 @@ func matchesGlob(glob, name string) bool {
 // somewhere under dir.
 func zircoliteGlobsPresent(dir string) map[string][]string {
 	found := map[string]map[string]bool{}
-	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
 		}
@@ -1014,8 +1014,8 @@ func processScan(cfg *batchConfig, item, _ string, w io.Writer) (int, error) {
 		return 0, fmt.Errorf("gomount: %w", err)
 	}
 	if err := scan.Start(); err != nil {
-		mount.Process.Kill()
-		mount.Wait()
+		_ = mount.Process.Kill()
+		_ = mount.Wait()
 		return 0, fmt.Errorf("goyara: %w", err)
 	}
 	scanErr := scan.Wait()
@@ -1024,7 +1024,7 @@ func processScan(cfg *batchConfig, item, _ string, w io.Writer) (int, error) {
 		return counter.n, fmt.Errorf("gomount stream: %w", mountErr)
 	}
 	if scanErr != nil {
-		if exitErr, ok := scanErr.(*exec.ExitError); ok && exitErr.ExitCode() == 2 {
+		if exitErr := (*exec.ExitError)(nil); errors.As(scanErr, &exitErr) && exitErr.ExitCode() == 2 {
 			cfg.logf(logWarn, "%s: goyara could not read every file (exit 2); the hits it found are kept", item)
 		} else {
 			return counter.n, fmt.Errorf("goyara: %w", scanErr)
@@ -1093,7 +1093,7 @@ func main() {
 			fmt.Printf("signatures %s\n", version)
 			os.Exit(0)
 		case "print-contract":
-			io.WriteString(os.Stdout, contractYML)
+			_, _ = io.WriteString(os.Stdout, contractYML)
 			os.Exit(0)
 		}
 		if t, ok := subtools[args[0]]; ok {
@@ -1117,6 +1117,6 @@ func main() {
 		msg = fmt.Sprintf("%q is neither a sub-tool nor an allowed pass-through tool", args[0])
 	}
 	enc := json.NewEncoder(os.Stdout)
-	enc.Encode(batchSummary{Tool: "signatures", Version: version, Status: "config_error", Outputs: []string{}, Error: msg, Exit: 2})
+	_ = enc.Encode(batchSummary{Tool: "signatures", Version: version, Status: "config_error", Outputs: []string{}, Error: msg, Exit: 2})
 	os.Exit(2)
 }

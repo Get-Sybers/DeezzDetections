@@ -144,7 +144,7 @@ func compileErr(c *yara.Compiler, err error) error {
 // capped at opts.MaxBytes (default 32 MiB), so the whole tar is never buffered.
 func ScanTarStream(rules *yara.Rules, r io.Reader, emit func(match) error, opts Options) (scanned int, errs int, err error) {
 	tr := tar.NewReader(r)
-	cap := opts.maxBytes()
+	limit := opts.maxBytes()
 	timeout := opts.timeout()
 	source := opts.source()
 
@@ -157,13 +157,13 @@ func ScanTarStream(rules *yara.Rules, r io.Reader, emit func(match) error, opts 
 			// A malformed tar desynchronises every entry after it — fatal.
 			return scanned, errs, fmt.Errorf("read tar: %w", nextErr)
 		}
-		if hdr.Typeflag != tar.TypeReg && hdr.Typeflag != tar.TypeRegA {
-			continue // only regular files carry bytes to scan
+		if hdr.Typeflag != tar.TypeReg {
+			continue // only regular files carry bytes (the reader reports the old TypeRegA as TypeReg)
 		}
 
 		// Read this one entry, bounded to the cap. tr.Next() on the following
 		// iteration skips any unread remainder of an over-cap file for us.
-		buf, readErr := io.ReadAll(io.LimitReader(tr, cap))
+		buf, readErr := io.ReadAll(io.LimitReader(tr, limit))
 		if readErr != nil {
 			errs++
 			fmt.Fprintf(os.Stderr, "goyara: %s: read: %v\n", hdr.Name, readErr)
