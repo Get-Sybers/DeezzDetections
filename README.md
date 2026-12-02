@@ -1,2 +1,2 @@
-# DeezDettections
+# De-fections
 detect the thing
