@@ -18,8 +18,8 @@ var (
 // maxWhy bounds an assignment's reason, so that it stays one sentence.
 const maxWhy = 320
 
-// provisional is what the reason of every assignment of an unread source
-// starts with: a claim made by name alone must say so.
+// provisional is what the reason of every assignment of a source whose page
+// was not read starts with: a claim made from descriptions alone must say so.
 const provisional = "Provisional"
 
 // problems collects what is wrong, in no order; sorted gives it a stable one.
@@ -38,6 +38,8 @@ func (p *problems) sorted() []string {
 type vocabIndex struct {
 	roles, forms, platforms, artefacts, licences map[string]Term
 	ingest, relations, states, statuses          map[string]Term
+	methods, traces, enrichments                 map[string]Term
+	enrichmentSources, tuningKinds               map[string]Term
 }
 
 // Problems checks the catalogue against itself and returns what is wrong, one
@@ -49,17 +51,25 @@ type vocabIndex struct {
 //     licence, its terms and how its facts were established (P2), uses only
 //     terms from the vocabularies (P4), and is never let in under terms that do
 //     not allow it (P2);
-//   - a source that was not read is kept out and its claims say so (P19);
+//   - a source whose page was not read is kept out, given a role only from
+//     what is said of it elsewhere, and its claims say so (P19);
 //   - every URL in every intake list is held by exactly one source, and every
 //     source URL came from an intake list (nothing left behind);
 //   - the ledger is complete and honest, and every principle has a resource or
-//     a stated gap (no principle ignored).
+//     a stated gap (no principle ignored);
+//   - every rule, when there are any, has its stable key, its origins in the
+//     register under terms that allow it, its organisation from closed
+//     vocabularies, its source form unchanged, no stored status and its
+//     enrichment with sources; and every tuning fact has its reason and
+//     evidence and a rule to apply to.
 func (c Catalogue) Problems() []string {
 	var p problems
 	v := indexVocab(c.Vocab, &p)
 	ids := c.checkLedger(&p, v)
 	c.checkSources(&p, v, ids)
 	c.checkIntake(&p)
+	c.checkRules(&p, v)
+	c.checkTuning(&p, v)
 	for _, id := range c.PrinciplesWithoutSource() {
 		p.addf("principle %s: no resource is assigned to it and no gap is stated", id)
 	}
@@ -107,6 +117,12 @@ func indexVocab(v Vocab, p *problems) vocabIndex {
 		relations: indexTerms(p, "relations", v.Relations),
 		states:    indexTerms(p, "states", v.States),
 		statuses:  indexTerms(p, "statuses", v.Statuses),
+
+		methods:           indexTerms(p, "methods", v.Methods),
+		traces:            indexTerms(p, "traces", v.Traces),
+		enrichments:       indexTerms(p, "enrichments", v.Enrichments),
+		enrichmentSources: indexTerms(p, "enrichment_sources", v.EnrichmentSources),
+		tuningKinds:       indexTerms(p, "tuning_kinds", v.TuningKinds),
 	}
 	for _, group := range []struct {
 		name  string
@@ -243,7 +259,7 @@ func checkSource(p *problems, v vocabIndex, ids map[string]bool, where string, s
 	checkTerms(p, where, "platforms", s.Platforms, v.platforms, "any")
 	checkTerms(p, where, "artefacts", s.Artefacts, v.artefacts, "none")
 
-	unread := s.Checked.State == "unread"
+	unseen := notRead(s.Checked.State)
 	if _, ok := v.states[s.Checked.State]; !ok {
 		p.addf("%s: checked.state %q is not in the states vocabulary", where, s.Checked.State)
 	}
@@ -263,8 +279,8 @@ func checkSource(p *problems, v vocabIndex, ids map[string]bool, where string, s
 	if !licOK {
 		p.addf("%s: licence class %q is not in the closed vocabulary (P2)", where, s.Licence.Class)
 	}
-	if licOK && unread != (s.Licence.Class == "unverified") {
-		p.addf("%s: licence class unverified goes with state unread, and only with it (P2, P19)", where)
+	if licOK && unseen != (s.Licence.Class == "unverified") {
+		p.addf("%s: licence class unverified goes with a source whose page was not read (described or unread), and only with it (P2, P19)", where)
 	}
 	if s.Licence.Class != "permissive" && strings.TrimSpace(s.Licence.Note) == "" {
 		p.addf("%s: a licence that is not plainly permissive needs a note on what its terms say (P2)", where)
@@ -287,12 +303,21 @@ func checkSource(p *problems, v vocabIndex, ids map[string]bool, where string, s
 	if mode == "candidate" && (strings.HasPrefix(s.Offline, "unknown") || strings.HasPrefix(s.Offline, "none")) {
 		p.addf("%s: a candidate needs a known way to get it with no network (P20)", where)
 	}
-	if roleOK && s.Role == "rule-corpus" && !unread && !holdsRuleForm(v, s.Forms) {
+	if roleOK && s.Role == "rule-corpus" && !unseen && !holdsRuleForm(v, s.Forms) {
 		p.addf("%s: a rule corpus that was read must hold at least one rule or program form", where)
 	}
 
-	checkAssignments(p, v, ids, where, s, unread)
+	if roleOK && (s.Role == "unclassified") != (s.Checked.State == "unread") {
+		p.addf("%s: role unclassified goes with state unread, and only with it: a role is given from something read or described", where)
+	}
+	if s.Role == "unclassified" && !(onlyTerm(s.Forms, "none") && onlyTerm(s.Platforms, "any") && onlyTerm(s.Artefacts, "none")) {
+		p.addf("%s: an unclassified source claims nothing: forms none, platforms any, artefacts none", where)
+	}
+
+	checkAssignments(p, v, ids, where, s, unseen)
 }
+
+func onlyTerm(list []string, term string) bool { return len(list) == 1 && list[0] == term }
 
 func checkURLs(p *problems, where string, urls []string) {
 	if len(urls) == 0 {
@@ -342,7 +367,7 @@ func holdsRuleForm(v vocabIndex, forms []string) bool {
 	return false
 }
 
-func checkAssignments(p *problems, v vocabIndex, ids map[string]bool, where string, s *Source, unread bool) {
+func checkAssignments(p *problems, v vocabIndex, ids map[string]bool, where string, s *Source, unseen bool) {
 	if len(s.Principles) == 0 {
 		p.addf("%s: assigned to no principle (left behind)", where)
 	}
@@ -365,8 +390,8 @@ func checkAssignments(p *problems, v vocabIndex, ids map[string]bool, where stri
 		case n > maxWhy:
 			p.addf("%s: why runs to %d characters, over %d: one sentence", at, n, maxWhy)
 		}
-		if unread != strings.HasPrefix(a.Why, provisional) {
-			p.addf("%s: the reason starts %q if and only if the source is unread (P19)", at, provisional)
+		if unseen != strings.HasPrefix(a.Why, provisional) {
+			p.addf("%s: the reason starts %q if and only if the source was not read (P19)", at, provisional)
 		}
 	}
 }

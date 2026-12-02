@@ -1,32 +1,32 @@
 [
   {
     "id": "P1", "title": "One home for a rule", "section": "The catalogue", "status": "begun",
-    "build": "At resource level the register holds each resource once: a URL may sit in one entry only, and three folds were made (Bert-JanP's repository listed twice, elastic/detection-rules reached by two paths, AttackRuleMap's repository and its website). No rule is held yet.",
+    "build": "At resource level the register holds each resource once: a URL may sit in one entry only, and three folds were made (Bert-JanP's repository listed twice, elastic/detection-rules reached by two paths, AttackRuleMap's repository and its website). A rule record names every source a rule arrived from, and the validator refuses two rules that share an upstream id from one source. No rule is held yet.",
     "next": "Choose the working test for 'same detection' (same logic over the same fields, or same hits on a shared corpus) and try it first on mthcht's Sigma and YARA sets and on the Sigma corpora."
   },
   {
     "id": "P2", "title": "Every rule keeps its origin", "section": "The catalogue", "status": "begun",
-    "build": "At resource level every entry records the licence as read, its class, what may be done with the source (ingest), and when and how it was checked. The validator refuses a candidate under copyleft, source-available, conflicting, unstated or unverified terms. Rule-level origin (author, upstream version, changes) is not built.",
-    "next": "Define the rule record's origin block (source key, upstream id and version, author, licence, change log) and have the validator check it against this register."
+    "build": "At resource level every entry records the licence as read, its class, what may be done with the source (ingest), and when and how it was checked. The validator refuses a candidate under copyleft, source-available, conflicting, unstated or unverified terms. A rule record carries its origins (source, upstream id, path, version, retrieval date, author, licence) and a change log; the validator checks each origin against the register and refuses a rule from any source that is not a candidate. No rule is held yet.",
+    "next": "Bring in the first rules from the sources the register marks candidate, each with its origin recorded, once the last conditions of P10 can be checked."
   },
   {
     "id": "P3", "title": "Keys, not names or paths", "section": "The catalogue", "status": "begun",
-    "build": "At resource level every entry has a stored key, apart from its name and URLs: lowercase and hyphenated, unique, never worked out at read time. A URL can change without the key changing. No rule key is minted yet.",
-    "next": "Mint rule keys when the first rule is brought in, and decide whether an upstream id (a Sigma id, an Elastic rule id) is kept beside the key or becomes it."
+    "build": "At resource level every entry has a stored key, apart from its name and URLs: lowercase and hyphenated, unique, never worked out at read time. A URL can change without the key changing. A rule record has its own stored key, checked the same way, and keeps the upstream id (a Sigma id, a Suricata sid, a YARA rule name) beside it and not as it. No rule key is minted yet.",
+    "next": "Mint rule keys when the first rule is brought in, and settle how a key is made (the record only requires that it is stable and unique)."
   },
   {
     "id": "P4", "title": "Organisation is stated on the rule", "section": "The catalogue", "status": "begun",
-    "build": "At resource level role, forms, platforms and artefacts are closed vocabularies in vocab.json; the validator rejects any other term, and docs/resources.md groups the sources only by those fields. The vocabulary for what a rule detects is not started.",
-    "next": "Add 'what is detected' to the vocabulary: an ATT&CK technique plus a second axis for traces that map to no technique (a tool run, a log cleared), taking the survey's cases as the first terms. Add a field for the detection method (signature now, a linguistics model later), so that the method is stated on the rule and not implied by its form."
+    "build": "At resource level role, forms, platforms and artefacts are closed vocabularies in vocab.json; the validator rejects any other term, and docs/resources.md groups the sources only by those fields. A rule record states its detection method (signature now, a linguistics model later), what it detects (ATT&CK technique ids, checked by shape, or a trace from a closed list), the artefacts it reads and the platforms it applies to.",
+    "next": "Check technique ids against a pinned ATT&CK list (one vendor catalogue is described as still tabled on version 9) and grow the traces list from real rules; the two in it now come from P4's own examples."
   },
   {
     "id": "P5", "title": "One rule form", "section": "The normal form", "status": "stated",
-    "build": "Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records what each rule form runs over (records, bytes or packets). The maintainer's direction: Sigma (events), YARA (file contents) and Suricata (network traffic) are each their own method of signature detection, and a linguistics model is to follow later as a further method that is not a signature.",
+    "build": "Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records what each rule form runs over (records, bytes or packets). The maintainer's direction: Sigma (events), YARA (file contents) and Suricata (network traffic) are each their own method of signature detection, and a linguistics model is to follow later as a further method that is not a signature. A rule record keeps its source form unchanged beside it, checked by hash; the normal form itself is not defined.",
     "next": "Settle whether each signature method gets its own rule form under one shared header (key, origin, organisation, tuning, enrichment), as that direction suggests. Keep the header free of anything specific to patterns, so a model can sit under it later, then translate one rule of each method without losing a condition."
   },
   {
     "id": "P6", "title": "One record form", "section": "The normal form", "status": "stated",
-    "build": "Nothing yet. The assignments name the record schemas the corpora assume (UDM, Elastic's fields, Panther's schema, Defender tables, Sigma's fields, coreSigma's custom fields) and the record sources the tools produce.",
+    "build": "Nothing yet. The assignments name the record schemas the corpora assume (UDM, Elastic's fields, Panther's schema, Defender tables, Sigma's fields, coreSigma's custom fields, and Exabeam's CIM2, which is described only) and the record sources the tools produce.",
     "next": "Choose between adopting ECS or OCSF and defining a set; map goDaemonhunter's and goWindowlicker's outputs to the choice, as P6's doubt asks."
   },
   {
@@ -46,8 +46,8 @@
   },
   {
     "id": "P10", "title": "A rule is valid before it is kept", "section": "Validation and tuning", "status": "begun",
-    "build": "A register validator (catalogue.Problems) runs in the gate through go test: the model for the rule validator. It does not yet validate rules; none are held. The survey gave one resource for this principle: the evidence is thin.",
-    "next": "Extend the validator to rules once the rule record and the normal fields exist: it parses, names known fields, has a mapping for one source, and carries key, origin and organising fields."
+    "build": "The validator (catalogue.Problems) runs in the gate through go test. It checks the register and, for each rule, its record: shape, vocabularies, origins against the register, and the source form's hash. It cannot yet check the last three conditions P10 names (the rule parses, names only known fields, has a mapping for a source): they wait on the normal form and the field set, so no rule is held. The survey gave one resource for this principle: the evidence is thin.",
+    "next": "Check those three conditions once the normal form (P5) and the field set (P6, P8) exist, one signature method at a time."
   },
   {
     "id": "P11", "title": "A rule is tested both ways", "section": "Validation and tuning", "status": "stated",
@@ -55,24 +55,24 @@
     "next": "Choose a clean corpus and the cap per rule, add a 'no sample' status, and compute the Clopper-Pearson upper bound of each rule's fire rate."
   },
   {
-    "id": "P12", "title": "Tuning is kept apart from the rule", "section": "Validation and tuning", "status": "stated",
-    "build": "Nothing yet. Two resources hold tuning as prose (ridgeline, mthcht's YARA set); the evidence is thin.",
-    "next": "Define the tuning record (an exclusion or threshold, its reason, its evidence, the rule key it applies to) and extract the first ones from ridgeline's and mthcht's prose."
+    "id": "P12", "title": "Tuning is kept apart from the rule", "section": "Validation and tuning", "status": "begun",
+    "build": "Tuning has its own record (rule key, kind, value, reason, evidence, date), refused unless it names a rule that exists and gives its reason and its evidence. None exists, since no rule is held. Two resources hold tuning as prose (ridgeline, mthcht's YARA set); the evidence is thin.",
+    "next": "Extract the first tuning facts from ridgeline's and mthcht's prose once rules from those sources are held, and settle how a value is written once the normal form exists."
   },
   {
-    "id": "P13", "title": "Status is earned", "section": "Validation and tuning", "status": "stated",
-    "build": "Nothing yet. Three resources carry hand-set cautions or quality claims (agentic-attack-detections, ridgeline, mthcht's Sigma set); coreSigma's 'verified live' count is the shape wanted.",
-    "next": "Define status as a function of the latest test results and refuse a stored status field."
+    "id": "P13", "title": "Status is earned", "section": "Validation and tuning", "status": "begun",
+    "build": "A rule record refuses a stored status. Three resources carry hand-set cautions or quality claims (agentic-attack-detections, ridgeline, mthcht's Sigma set); coreSigma's 'verified live' count is the shape wanted.",
+    "next": "Define status as a function of the latest test results, once there are tests to take it from."
   },
   {
-    "id": "P14", "title": "Enrichment adds, never alters", "section": "Enrichment", "status": "stated",
-    "build": "Nothing yet. The first enrichment sources are named: HijackLibs, OAuthSentry, the coverage maps and the vendors' finding catalogues (the last two unread).",
-    "next": "Add an enrichment block beside a rule's logic, with a test that removing every enrichment changes no hit."
+    "id": "P14", "title": "Enrichment adds, never alters", "section": "Enrichment", "status": "begun",
+    "build": "A rule's enrichment (severity, reference, examine-next, technique) sits in its own block beside its logic, from a closed list. The test that removing it changes no hit waits on a rule that can be run. The first enrichment sources are named: HijackLibs, OAuthSentry, the coverage maps and the vendors' finding catalogues (the last described only).",
+    "next": "Add the test that removing every enrichment changes no hit, once rules can be run."
   },
   {
-    "id": "P15", "title": "Every enrichment has a source", "section": "Enrichment", "status": "stated",
-    "build": "Nothing yet. The register's checked.by names the method behind each recorded fact, the pattern to copy; OAuthSentry's sources.json and mthcht's named generator are precedents.",
-    "next": "Give every enrichment field a source (upstream, maintainer or method) and name the method."
+    "id": "P15", "title": "Every enrichment has a source", "section": "Enrichment", "status": "begun",
+    "build": "Every enrichment value must name its source (upstream, maintainer or method), and a method is named if and only if the source is method. The register's checked.by follows the same pattern for each recorded fact; OAuthSentry's sources.json and mthcht's named generator are precedents.",
+    "next": "Name the methods in use, with their versions, once any enrichment is produced by one."
   },
   {
     "id": "P16", "title": "The scanner reads only the normal form", "section": "The scanner", "status": "stated",
@@ -91,7 +91,7 @@
   },
   {
     "id": "P19", "title": "Nothing is skipped in silence", "section": "The scanner", "status": "begun",
-    "build": "At resource level every source that was not read is marked unread with its reason, held to ingest 'blocked' by the validator, its assignments marked provisional, and listed in docs/resources.md. The scanner counts skipped items and warns on stderr, but does not report each rule not run.",
+    "build": "At resource level every source whose page was not read is marked described (known only from what others say of it) or unread (not even that, so unclassified), held to ingest 'blocked' by the validator, its claims marked provisional, and listed in docs/resources.md. The scanner counts skipped items and warns on stderr, but does not report each rule not run.",
     "next": "Report every rule not run and artefact not read, each with its reason, in the findings output, and settle how 'never collected' (the auditd case) is told from 'clean'."
   },
   {

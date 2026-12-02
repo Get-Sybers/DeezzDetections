@@ -30,6 +30,7 @@ func (c Catalogue) Markdown() string {
 	c.writePrinciples(&d)
 	c.writeMatrix(&d)
 	c.writeNotRead(&d)
+	c.writeRules(&d)
 	return d.String()
 }
 
@@ -57,10 +58,16 @@ func (c Catalogue) writeHeader(d *doc) {
 		d.f("`%s` holds %d URLs (%d distinct)", in.Name, n, u)
 	}
 	d.f(". The register holds them as **%d resources**: a URL sits in one entry only, and a resource reached by two URLs, or listed twice, is one entry that names them all (P1).\n\n", len(c.Sources))
-	d.f("**Reading.** %d resources were read in full, %d partly and %d not at all (listed in [Not read](#5-not-read)).\n\n", state["read"], state["partial"], state["unread"])
+	d.f("**Reading.** %d resources were read in full and %d in part; %d were not read but are described elsewhere, and %d could not be identified at all (the last three groups are listed in [Not read](#5-not-read)).\n\n", state["read"], state["partial"], state["described"], state["unread"])
+	d.f("**Rules.** %d held, and %d tuning facts. ", len(c.Rules), len(c.Tuning))
+	if len(c.Rules) == 0 {
+		d.f("None yet: a rule enters only when it is valid (P10), and the normal form and field set its last three conditions need are not defined.\n\n")
+	} else {
+		d.f("See [Rules](#6-rules).\n\n")
+	}
 	d.f("**Principles.** %d, each accounted for: %d stated, %d begun, %d held; %d assignments of resources to principles.\n\n", len(c.Ledger), status["stated"], status["begun"], status["held"], assignments)
 	d.f("**Checks the gate runs on this data.** No resource without a principle (%s). No principle without a resource or a stated gap (%s). Every intake URL held once. The ledger matches PRINCIPLES.md.\n\n", noneOr(c.SourcesWithoutPrinciple()), noneOr(c.PrinciplesWithoutSource()))
-	d.f("Resources are grouped by **role**, a closed vocabulary (P4). Where a resource was not read, its role is provisional, from its name, and every claim made for it starts \"Provisional\".\n\n")
+	d.f("Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's page was not read, its role rests on descriptions of it elsewhere, or is `unclassified` when there are none, and every claim made for it starts \"Provisional\".\n\n")
 }
 
 func noneOr(s []string) string {
@@ -244,7 +251,7 @@ func (c Catalogue) writePrinciples(d *doc) {
 		rows := c.assignmentsFor(l.ID)
 		prov := 0
 		for _, r := range rows {
-			if r.source.Checked.State == "unread" {
+			if notRead(r.source.Checked.State) {
 				prov++
 			}
 		}
@@ -275,7 +282,7 @@ func (c Catalogue) writeMatrix(d *doc) {
 	for _, r := range c.Vocab.Relations {
 		legend = append(legend, fmt.Sprintf("**%s** %s", strings.ToUpper(r.Term[:1]), r.Term))
 	}
-	d.f("%s; lower case marks a provisional claim about a resource that was not read. %s\n\n", strings.Join(legend, ", "), c.coverageSentence())
+	d.f("%s; lower case marks a provisional claim about a resource whose page was not read. %s\n\n", strings.Join(legend, ", "), c.coverageSentence())
 	d.f("| Resource |")
 	sep := "|---|"
 	for i := range c.Ledger {
@@ -331,7 +338,7 @@ func matrixMark(s *Source, id string) string {
 			continue
 		}
 		m := strings.ToUpper(a.Relation[:1])
-		if s.Checked.State == "unread" {
+		if notRead(s.Checked.State) {
 			m = strings.ToLower(m)
 		}
 		marks = append(marks, m)
@@ -342,15 +349,19 @@ func matrixMark(s *Source, id string) string {
 
 func (c Catalogue) writeNotRead(d *doc) {
 	d.f("## 5. Not read\n\n")
-	d.f("A resource that was not read, or read in part, is kept out of the catalogue and listed here with what was not checked (P19). Nothing about an unread resource is claimed beyond its name.\n\n")
+	d.f("A resource that was not read, or read in part, is kept out of the catalogue and listed here with what was not checked (P19). A described resource is known only from what others say of it, and every claim about it starts \"Provisional\"; an unclassified one is claimed to be nothing.\n\n")
 	var rows []*Source
 	for i := range c.Sources {
 		if c.Sources[i].Checked.State != "read" {
 			rows = append(rows, &c.Sources[i])
 		}
 	}
+	order := map[string]int{}
+	for i, t := range c.Vocab.States {
+		order[t.Term] = i
+	}
 	slices.SortFunc(rows, func(a, b *Source) int {
-		return cmp.Or(cmp.Compare(a.Checked.State, b.Checked.State), cmp.Compare(a.Key, b.Key))
+		return cmp.Or(cmp.Compare(order[a.Checked.State], order[b.Checked.State]), cmp.Compare(a.Key, b.Key))
 	})
 	if len(rows) == 0 {
 		d.f("None.\n")
@@ -359,5 +370,23 @@ func (c Catalogue) writeNotRead(d *doc) {
 	d.f("| Resource | Read | How it was checked | Not checked |\n|---|---|---|---|\n")
 	for _, s := range rows {
 		d.f("| %s | `%s` | %s | %s |\n", resourceCell(s), s.Checked.State, cell(s.Checked.By), cell(strings.Join(s.Checked.Gaps, "; ")))
+	}
+}
+
+func (c Catalogue) writeRules(d *doc) {
+	if len(c.Rules) == 0 {
+		return
+	}
+	d.f("\n## 6. Rules\n\n| Rule | Method | Form | Origins | Detects |\n|---|---|---|---|---|\n")
+	rules := slices.Clone(c.Rules)
+	slices.SortFunc(rules, func(a, b Rule) int { return cmp.Compare(a.Key, b.Key) })
+	for i := range rules {
+		r := &rules[i]
+		var origins []string
+		for _, o := range r.Origins {
+			origins = append(origins, o.Source+" "+o.ID)
+		}
+		d.f("| %s<br>`%s` | %s | %s | %s | %s |\n", cell(r.Title), r.Key, r.Method, r.Form,
+			cell(strings.Join(origins, "; ")), cell(strings.Join(append(slices.Clone(r.Detects.Techniques), r.Detects.Traces...), ", ")))
 	}
 }

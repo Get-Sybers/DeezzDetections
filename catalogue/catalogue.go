@@ -26,7 +26,7 @@ import (
 	"strings"
 )
 
-//go:embed vocab.json sources.json principles.json intake
+//go:embed vocab.json sources.json principles.json intake rules tuning
 var files embed.FS
 
 // Term is one member of a closed vocabulary (P4).
@@ -49,6 +49,13 @@ type Vocab struct {
 	Relations []Term `json:"relations"`
 	States    []Term `json:"states"`
 	Statuses  []Term `json:"statuses"`
+
+	// for the rule record
+	Methods           []Term `json:"methods"`
+	Traces            []Term `json:"traces"`
+	Enrichments       []Term `json:"enrichments"`
+	EnrichmentSources []Term `json:"enrichment_sources"`
+	TuningKinds       []Term `json:"tuning_kinds"`
 }
 
 // Licence is the terms a source is under, as read.
@@ -66,7 +73,7 @@ type Ingest struct {
 
 // Check records how the facts about a source were established (P2, P15).
 type Check struct {
-	State string   `json:"state"` // read, partial or unread
+	State string   `json:"state"` // read, partial, described or unread
 	On    string   `json:"on"`    // YYYY-MM-DD
 	By    string   `json:"by"`    // the method
 	Gaps  []string `json:"gaps"`  // what was not checked; required unless the state is read
@@ -76,7 +83,7 @@ type Check struct {
 type Assignment struct {
 	Principle string `json:"principle"` // a ledger id, such as P4
 	Relation  string `json:"relation"`  // from the relations vocabulary
-	Why       string `json:"why"`       // one sentence; starts "Provisional" if and only if the source is unread
+	Why       string `json:"why"`       // one sentence; starts "Provisional" if and only if the source was not read
 }
 
 // Source is one upstream resource: a rule corpus, a tool, a map, a catalogue.
@@ -124,16 +131,27 @@ type Catalogue struct {
 	Sources []Source
 	Ledger  []Principle
 	Intake  []Intake
+	Rules   []Rule   // one file each under rules/; none yet
+	Tuning  []Tuning // one file each under tuning/; none yet
+
+	// fsys is where it was loaded from, so that the source forms kept beside
+	// the rules can be checked; nil for a catalogue built in code.
+	fsys fs.FS
 }
+
+// notRead reports whether the page of a source was never read: it is known
+// from descriptions of it elsewhere (state described), or not at all (unread).
+func notRead(state string) bool { return state == "described" || state == "unread" }
 
 // Embedded loads the catalogue compiled into the binary.
 func Embedded() (Catalogue, error) { return Load(files) }
 
-// Load reads a catalogue from fsys: vocab.json, sources.json, principles.json
-// and the *.txt files under intake/. Unknown fields are an error, so a
-// misspelt field cannot pass as an empty one.
+// Load reads a catalogue from fsys: vocab.json, sources.json, principles.json,
+// the *.txt files under intake/, and the *.json files under rules/ and
+// tuning/ (one record each; a missing directory means none). Unknown fields
+// are an error, so a misspelt field cannot pass as an empty one.
 func Load(fsys fs.FS) (Catalogue, error) {
-	var c Catalogue
+	c := Catalogue{fsys: fsys}
 	for _, f := range []struct {
 		name string
 		into any
@@ -160,7 +178,38 @@ func Load(fsys fs.FS) (Catalogue, error) {
 		}
 		c.Intake = append(c.Intake, parseIntake(e.Name(), string(raw)))
 	}
+	if c.Rules, err = loadDir[Rule](fsys, "rules"); err != nil {
+		return Catalogue{}, err
+	}
+	if c.Tuning, err = loadDir[Tuning](fsys, "tuning"); err != nil {
+		return Catalogue{}, err
+	}
 	return c, nil
+}
+
+// loadDir reads every *.json file directly under dir as one record each, in
+// file-name order. Sub-directories (such as rules/source/) and other files
+// are not records.
+func loadDir[T any](fsys fs.FS, dir string) ([]T, error) {
+	entries, err := fs.ReadDir(fsys, dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("catalogue: read %s: %w", dir, err)
+	}
+	var out []T
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		var v T
+		if err := readJSON(fsys, dir+"/"+e.Name(), &v); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, nil
 }
 
 func readJSON(fsys fs.FS, name string, into any) error {

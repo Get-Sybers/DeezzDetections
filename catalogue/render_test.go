@@ -78,6 +78,8 @@ func TestMatrixMark(t *testing.T) {
 		{Principle: "P1", Relation: "input"}, {Principle: "P1", Relation: "challenge"}, {Principle: "P2", Relation: "aid"},
 	}}
 	unread := &Source{Checked: Check{State: "unread"}, Principles: []Assignment{{Principle: "P1", Relation: "input"}}}
+	described := &Source{Checked: Check{State: "described"}, Principles: []Assignment{{Principle: "P1", Relation: "input"}}}
+	partial := &Source{Checked: Check{State: "partial"}, Principles: []Assignment{{Principle: "P1", Relation: "input"}}}
 	tests := []struct {
 		name string
 		s    *Source
@@ -87,7 +89,9 @@ func TestMatrixMark(t *testing.T) {
 		{"two relations, sorted", read, "P1", "CI"},
 		{"one relation", read, "P2", "A"},
 		{"none", read, "P3", ""},
-		{"provisional is lower case", unread, "P1", "i"},
+		{"unread is provisional, so lower case", unread, "P1", "i"},
+		{"described is provisional, so lower case", described, "P1", "i"},
+		{"partly read is not provisional", partial, "P1", "I"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

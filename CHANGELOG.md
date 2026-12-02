@@ -18,21 +18,29 @@ is `0`, anything may change without notice.
 - [`PRINCIPLES.md`](PRINCIPLES.md): the principles the repository is to rest
   on, for the catalogue, the normal form and the scanner. Each is stated with
   its basis and what would show it wrong. None is held yet.
-- **The catalogue's register of sources, begun** ([`catalogue/`](catalogue/README.md)).
-  The 41 URLs of [issue 3](https://github.com/Get-Sybers/DeezzDetections/issues/3)
-  are held as 38 resources, each categorised by role, forms, platforms and
-  artefacts from closed vocabularies, with its licence as read and what may be
-  done with it, and each placed within the principles it bears on (122
-  assignments). A ledger accounts for all twenty principles of PRINCIPLES.md:
-  what exists for each and what comes next. `go test ./catalogue`, part of
+- **The catalogue, begun** ([`catalogue/`](catalogue/README.md)). The 41 URLs of
+  [issue 3](https://github.com/Get-Sybers/DeezzDetections/issues/3) are held as 38
+  resources, each categorised by role, forms, platforms and artefacts from closed
+  vocabularies, with its licence as read and what may be done with it, and each
+  placed within the principles it bears on (126 assignments). A ledger accounts
+  for all twenty principles of PRINCIPLES.md: what exists for each and what comes
+  next. The record a rule will be held in is defined and checked: a stable key,
+  every origin with its licence, a change log, a detection method (signature now;
+  a linguistics model later), what it detects and reads, its source form kept
+  unchanged beside it and checked by hash, enrichment with its source, and no
+  stored status; tuning has its own record. `go test ./catalogue`, part of
   `make conform`, fails if a URL is left behind or held twice, a resource is
   assigned to no principle, a principle has neither a resource nor a stated gap,
   PRINCIPLES.md and the ledger disagree, a term is outside its vocabulary, a
-  source is let in under terms its licence forbids, or a source that was not read
-  is anything but blocked. Six resources could not be read (their hosts are
-  refused by the environment's network policy) and four only in part; they are
-  listed in [docs/resources.md](docs/resources.md), which is generated from the
-  data. No rule is held yet, and no principle is yet `held`.
+  source is let in under terms its licence forbids, a source whose page was not
+  read is anything but blocked, or a rule or tuning record breaks the above.
+  Ten resources were not read in full: four in part, four described only by what
+  others say of them, and two (rulehound.com and a SANS-hosted file) that could
+  not be identified; their hosts are refused by the environment's network policy.
+  [docs/resources.md](docs/resources.md) lists them and is generated from the
+  data. **No rule is held yet**, because a rule enters only when it is valid
+  (P10) and the normal form and field set that need depends on are not defined;
+  no principle is yet `held`.
 - The Go gate godaemonhunter uses: `make conform`, `make lint` with the pinned
   golangci-lint, the structural lint, and CI with `all_green`. libyara is
   installed for goyara, and both modules are gated.

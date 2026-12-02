@@ -4,10 +4,11 @@
     {"term": "rule-tooling", "means": "Generates, converts, searches or tests rules, or makes test data; holds no rules to keep.", "ingest": ["none"]},
     {"term": "detection-engine", "means": "Runs rules, or parses artefacts into records, over an examiner's evidence.", "ingest": ["none"]},
     {"term": "coverage-map", "means": "Maps rules or tests to ATT&CK or to one another; holds no rule logic of its own.", "ingest": ["reference", "blocked"]},
-    {"term": "finding-catalogue", "means": "A vendor's list of finding types, with no open rule logic.", "ingest": ["reference", "blocked"]},
+    {"term": "finding-catalogue", "means": "A vendor's list of what it detects (finding types, alerts or supported content), with no open rule logic.", "ingest": ["reference", "blocked"]},
     {"term": "reference-data", "means": "A dataset or lookup that enriches or interprets findings.", "ingest": ["reference", "fetch-only", "blocked"]},
     {"term": "collection-config", "means": "Tells a host what to record, so that rules have data to read.", "ingest": ["reference", "blocked"]},
-    {"term": "guide", "means": "Write-ups, curated links or training: nothing machine-readable to run.", "ingest": ["reference", "blocked"]}
+    {"term": "guide", "means": "Write-ups, curated links or training: nothing machine-readable to run.", "ingest": ["reference", "blocked"]},
+    {"term": "unclassified", "means": "Could not be read or identified: given no role, because any role would be a guess.", "ingest": ["blocked"]}
   ],
   "forms": [
     {"term": "sigma", "kind": "rule", "over": "records", "means": "Sigma rule (YAML): conditions over the fields of log events."},
@@ -87,11 +88,34 @@
   "states": [
     {"term": "read", "means": "The page and its licence were read; gaps lists what was not checked."},
     {"term": "partial", "means": "Part of the resource, or its licence, was not read."},
-    {"term": "unread", "means": "Not read: placed by name only, and kept out of the catalogue until read."}
+    {"term": "described", "means": "The page was not read, but descriptions of it elsewhere (search results, other sites) say what it is: its role rests on those, every claim about it starts \"Provisional\", and it is kept out of the catalogue until read."},
+    {"term": "unread", "means": "Neither read nor described: nothing is known of it beyond its URL, so it is unclassified and kept out of the catalogue until read."}
   ],
   "statuses": [
     {"term": "stated", "means": "Written down; nothing enforces it yet."},
     {"term": "begun", "means": "Something enforces part of it; none of it yet on rules."},
     {"term": "held", "means": "A named test enforces it as written."}
+  ],
+  "methods": [
+    {"term": "signature", "means": "Matches a pattern a person wrote down: Sigma over log events, YARA over file contents, Suricata over network traffic. A linguistics model is planned as a further method and is not yet defined; its term is added to this list when it is."}
+  ],
+  "traces": [
+    {"term": "tool-run", "means": "Evidence that a tool was run, whether or not ATT&CK has a technique for it."},
+    {"term": "log-cleared", "means": "Evidence that a log was cleared, whether or not ATT&CK has a technique for it."}
+  ],
+  "enrichments": [
+    {"term": "severity", "means": "How serious a hit is judged to be."},
+    {"term": "reference", "means": "A link or citation about the rule or what it detects."},
+    {"term": "examine-next", "means": "A note on what to examine next when the rule fires."},
+    {"term": "technique", "means": "A further ATT&CK technique asserted by someone other than the rule's own author."}
+  ],
+  "enrichment_sources": [
+    {"term": "upstream", "means": "The source the rule came from said it."},
+    {"term": "maintainer", "means": "The maintainer of this catalogue assigned it."},
+    {"term": "method", "means": "A named method produced it, such as a script or a model; the method is named beside it."}
+  ],
+  "tuning_kinds": [
+    {"term": "exclusion", "means": "A condition under which the rule is not to fire."},
+    {"term": "threshold", "means": "A count or level the rule must reach before it fires."}
   ]
 }

@@ -154,40 +154,40 @@
     "key": "sans-egnyte-file",
     "name": "SANS-hosted shared file (Egnyte link)",
     "urls": ["https://sansorg.egnyte.com/dl/KTc16ldiqv"],
-    "summary": "A SANS-hosted shared-file link; its title, type and content are not known because the host could not be reached.",
-    "role": "guide",
+    "summary": "A SANS-hosted shared-file link. Its host is refused by the network policy and a web search could not find it (such links are not indexed), so its title, type and content are unknown.",
+    "role": "unclassified",
     "forms": ["none"],
     "platforms": ["any"],
     "artefacts": ["none"],
     "licence": {"name": "unverified", "class": "unverified", "note": "Not read."},
-    "ingest": {"mode": "blocked", "note": "Not read: sansorg.egnyte.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02), and a download link's file type is unknown."},
+    "ingest": {"mode": "blocked", "note": "Not read and not identified: sansorg.egnyte.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02), and a download link's file type is unknown."},
     "size": "unknown",
     "activity": "unknown",
     "offline": "unknown",
-    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy", "gaps": ["title, type and content", "licence or terms", "whether a script can fetch the file"]},
+    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy, and a web search could not find the link", "gaps": ["title, type and content", "licence or terms", "whether a script can fetch the file"]},
     "principles": [
       {"principle": "P2", "relation": "input", "why": "Provisional (not read): its origin and terms are unknown, so nothing of it can be kept until they are recorded."},
-      {"principle": "P19", "relation": "input", "why": "Provisional (not read): until it is read it can only be reported as not examined, with the reason, never as examined and empty."}
+      {"principle": "P19", "relation": "input", "why": "Provisional (not read): until it is read it can only be reported as not examined and not identified, with the reason, never as examined and empty."}
     ]
   },
   {
     "key": "rulehound",
     "name": "rulehound.com",
     "urls": ["https://rulehound.com/"],
-    "summary": "A website named in the intake whose content could not be read because the host is refused by the network policy; by its name it is a rule search or index.",
-    "role": "coverage-map",
+    "summary": "A website named in the intake. Its host is refused by the network policy and a web search found nothing about it, so nothing is known of it beyond its URL.",
+    "role": "unclassified",
     "forms": ["none"],
     "platforms": ["any"],
     "artefacts": ["none"],
     "licence": {"name": "unverified", "class": "unverified", "note": "Not read."},
-    "ingest": {"mode": "blocked", "note": "Not read: rulehound.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02); its role is provisional, from its name."},
+    "ingest": {"mode": "blocked", "note": "Not read and not identified: rulehound.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02) and a web search returned nothing about it."},
     "size": "unknown",
     "activity": "unknown",
     "offline": "unknown",
-    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy", "gaps": ["what it indexes and how many rules", "terms of use", "whether its data can be exported"]},
+    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy, and a web search found nothing about the site", "gaps": ["what it is", "what it indexes and how many rules", "terms of use", "whether its data can be exported"]},
     "principles": [
-      {"principle": "P1", "relation": "aid", "why": "Provisional (not read): if it indexes rules across sources, it is a cross-source map to try P1's same-detection test against."},
-      {"principle": "P19", "relation": "input", "why": "Provisional (not read): reported as not examined, with the reason, until the host can be reached."}
+      {"principle": "P2", "relation": "input", "why": "Provisional (not read): its origin and terms are unknown, so nothing of it can be kept until they are recorded."},
+      {"principle": "P19", "relation": "input", "why": "Provisional (not read): reported as not examined and not identified, with the reason, until the host can be reached."}
     ]
   },
   {
@@ -204,7 +204,7 @@
     "size": "count not stated; data file attack_rule_map.json at the repository root",
     "activity": "29 commits; not archived; last commit date not shown",
     "offline": "git clone (data file and dist/ folder)",
-    "checked": {"state": "partial", "on": "2026-12-02", "by": "repository page read through WebFetch; the website was refused by the network policy", "gaps": ["attackrulemap.com not read", "attack_rule_map.json schema not opened", "rule ids for de-duplication not seen"]},
+    "checked": {"state": "partial", "on": "2026-12-02", "by": "repository page read through WebFetch; the website was refused by the network policy and is known only from descriptions elsewhere (a searchable table pairing Atomic Red Team tests, by technique ID and GUID, with Sigma and Splunk rules)", "gaps": ["attackrulemap.com itself not read", "attack_rule_map.json schema not opened", "rule ids for de-duplication not seen"]},
     "principles": [
       {"principle": "P1", "relation": "aid", "why": "Records which rules fire for each Atomic test, which is P1's working test (same hits on a shared corpus) applied across rule sets."},
       {"principle": "P4", "relation": "input", "why": "Indexes rules by ATT&CK technique through the Atomic tests that exercise them."},
@@ -304,21 +304,22 @@
     "key": "exabeam-content-library-cim2",
     "name": "ExabeamLabs/Content-Library-CIM2 (archived snapshot)",
     "urls": ["https://web.archive.org/web/20251221192935/https://github.com/ExabeamLabs/Content-Library-CIM2"],
-    "summary": "An archived snapshot of an Exabeam content-library repository; the snapshot could not be read, and the live repository path returned HTTP 404 when the research read tried it.",
-    "role": "rule-corpus",
+    "summary": "Exabeam's New-Scale Content Library: documentation of the security content Exabeam supports (data sources, use cases, product categories, a coverage map and a list of prebuilt correlation rules), built on its Common Information Model 2.0 and generated from Exabeam's content repository. The live repository path was reported missing, and Exabeam's documentation lists a 2023 'content library relocation'. Known from descriptions elsewhere; the snapshot was not read.",
+    "role": "finding-catalogue",
     "forms": ["none"],
     "platforms": ["any"],
     "artefacts": ["none"],
     "licence": {"name": "unverified", "class": "unverified", "note": "Not read."},
     "ingest": {"mode": "blocked", "note": "Not read: web.archive.org is refused by the environment's network policy, and the live path returned 404 (reported by the research read, 2026-12-02, not confirmed from this container)."},
     "size": "unknown",
-    "activity": "unknown; the live repository is reported missing",
+    "activity": "the live repository is reported missing; Exabeam's documentation lists a 2023 relocation of the content library",
     "offline": "unknown",
-    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy", "gaps": ["content, forms and licence", "whether the live repository was removed, renamed or made private"]},
+    "checked": {"state": "described", "on": "2026-12-02", "by": "descriptions in web search results (Exabeam documentation, ecosyste.ms, relatedrepos.com): secondary, and the snapshot itself was refused", "gaps": ["the snapshot's content and licence", "whether the live repository was removed, renamed or made private", "where the library moved in 2023", "whether any rule logic is published or only a list of rules"]},
     "principles": [
-      {"principle": "P2", "relation": "challenge", "why": "Provisional (not read): the live repository is reported missing, so origin and licence could be recorded only from an archive copy: an upstream that can vanish."},
-      {"principle": "P6", "relation": "input", "why": "Provisional (not read): 'CIM2' by name is a common information model; if it is, it is one more common event schema to weigh in P6's adopt-or-define choice."},
-      {"principle": "P19", "relation": "input", "why": "Provisional (not read): reported as not examined, with the reason, until the snapshot can be fetched."}
+      {"principle": "P2", "relation": "challenge", "why": "Provisional (described only): the live repository is reported missing and Exabeam's documentation lists a relocation, so origin and licence may be recordable only from an archive copy or a new home: an upstream that can move or vanish."},
+      {"principle": "P4", "relation": "input", "why": "Provisional (described only): content is organised by data source, use case and product category with a coverage map: a vendor's organisation of what it detects, to compare with P4's fields."},
+      {"principle": "P6", "relation": "input", "why": "Provisional (described only): built on Exabeam's Common Information Model 2.0, a hierarchical common event schema: one more to weigh in P6's adopt-or-define choice."},
+      {"principle": "P19", "relation": "input", "why": "Provisional (described only): the snapshot was not read, so it is reported as not examined, with the reason."}
     ]
   },
   {
@@ -347,42 +348,44 @@
     "key": "aws-guardduty-finding-types",
     "name": "Amazon GuardDuty active finding types",
     "urls": ["https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html"],
-    "summary": "AWS documentation page listing GuardDuty's active finding types; not read because docs.aws.amazon.com is refused by the network policy.",
+    "summary": "AWS's list of GuardDuty's active finding types, grouped by data source, then Extended Threat Detection attack sequences, then each protection plan; names follow ThreatPurpose:ResourceTypeAffected/ThreatFamilyName.DetectionMechanism!Artifact and some severities vary by context. Known from descriptions of the page; it was not read.",
     "role": "finding-catalogue",
     "forms": ["none"],
     "platforms": ["aws"],
     "artefacts": ["cloud-log"],
     "licence": {"name": "unverified", "class": "unverified", "note": "Not read."},
-    "ingest": {"mode": "blocked", "note": "Not read: docs.aws.amazon.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02); its role is provisional, from the page's title."},
-    "size": "unknown",
-    "activity": "unknown",
-    "offline": "unknown",
-    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy", "gaps": ["number of finding types", "data sources covered", "fields per finding and whether a machine-readable list exists", "terms of use"]},
+    "ingest": {"mode": "blocked", "note": "Not read: docs.aws.amazon.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02)."},
+    "size": "count not known; per-resource pages (EC2, IAM and others) and a retired-types page exist",
+    "activity": "the document history lists newly added and retired types; dates unknown",
+    "offline": "unknown; the search results show markdown versions of the pages",
+    "checked": {"state": "described", "on": "2026-12-02", "by": "descriptions of the AWS documentation pages in web search results: secondary, not confirmed against the page", "gaps": ["number of finding types", "which data sources each type reads, as the page states them", "whether a machine-readable list exists beyond markdown copies", "terms of use"]},
     "principles": [
-      {"principle": "P4", "relation": "input", "why": "Provisional (not read): a vendor taxonomy of what is detected, to hold against the closed vocabulary and its doubt about detections with no ATT&CK technique."},
-      {"principle": "P14", "relation": "input", "why": "Provisional (not read): by its title a catalogue of finding types; descriptions and severities like these would sit beside rules as enrichment, never inside them."},
-      {"principle": "P19", "relation": "input", "why": "Provisional (not read): reported as not examined, with the reason, until the host can be reached."}
+      {"principle": "P3", "relation": "precedent", "why": "Provisional (described only): finding types have a structured name (ThreatPurpose:ResourceTypeAffected/ThreatFamilyName.DetectionMechanism!Artifact) and retired types stay on a page of their own: a vendor identifier that outlives the finding."},
+      {"principle": "P4", "relation": "input", "why": "Provisional (described only): types are grouped by data source, affected resource and protection plan: a vendor taxonomy of what is detected, to hold against P4's closed vocabulary and its doubt about detections with no ATT&CK technique."},
+      {"principle": "P14", "relation": "input", "why": "Provisional (described only): some severities vary by context, so the same finding type can carry different severities: severity is enrichment about a hit, not a fixed property of the rule."},
+      {"principle": "P19", "relation": "input", "why": "Provisional (described only): the page was not read, so it is reported as not examined, with the reason."}
     ]
   },
   {
     "key": "azure-defender-for-cloud-alerts",
     "name": "Microsoft Defender for Cloud alerts reference",
     "urls": ["https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-reference"],
-    "summary": "Microsoft Learn reference page for Defender for Cloud alerts; not read because learn.microsoft.com is refused by the network policy.",
+    "summary": "Microsoft's security-alerts reference guide: links to category pages (Windows, Linux, DNS, App Service, Kubernetes, SQL, Storage, Cosmos DB, Key Vault, DDoS, APIs, AI workloads) and a deprecated-alerts page, giving each alert's description, severity and MITRE tactic; the tactics table is based on version 9 of the ATT&CK matrix. Known from descriptions of the page; it was not read.",
     "role": "finding-catalogue",
     "forms": ["none"],
     "platforms": ["azure"],
     "artefacts": ["cloud-log"],
     "licence": {"name": "unverified", "class": "unverified", "note": "Not read."},
-    "ingest": {"mode": "blocked", "note": "Not read: learn.microsoft.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02); its role is provisional, from the page's title."},
-    "size": "unknown",
-    "activity": "unknown",
-    "offline": "unknown",
-    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy", "gaps": ["how alerts are grouped", "fields per alert, including ATT&CK tactics and severity", "whether it is only a catalogue of finding types", "terms of use"]},
+    "ingest": {"mode": "blocked", "note": "Not read: learn.microsoft.com is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02)."},
+    "size": "over 500 alert types (per a Microsoft training module)",
+    "activity": "release notes track additions, general availability and deprecations; dates unknown",
+    "offline": "unknown; alerts can be exported to CSV from the product (per the search description)",
+    "checked": {"state": "described", "on": "2026-12-02", "by": "descriptions of the Microsoft Learn pages in web search results: secondary, not confirmed against the page", "gaps": ["the page itself", "the exact alert count", "whether a machine-readable list exists", "terms of use"]},
     "principles": [
-      {"principle": "P4", "relation": "input", "why": "Provisional (not read): a vendor taxonomy of what is detected, to hold against the closed vocabulary and its doubt about detections with no ATT&CK technique."},
-      {"principle": "P14", "relation": "input", "why": "Provisional (not read): by its title a reference of alerts; descriptions and severities like these would sit beside rules as enrichment, never inside them."},
-      {"principle": "P19", "relation": "input", "why": "Provisional (not read): reported as not examined, with the reason, until the host can be reached."}
+      {"principle": "P4", "relation": "input", "why": "Provisional (described only): its tactics table rests on version 9 of the ATT&CK matrix, which has been superseded: the vocabulary has to say which ATT&CK version it pins."},
+      {"principle": "P14", "relation": "input", "why": "Provisional (described only): each alert lists a description, severity and MITRE tactic: enrichment kept beside the detection logic, which this catalogue does not show."},
+      {"principle": "P15", "relation": "input", "why": "Provisional (described only): the severity and tactic of each alert are the vendor's own: the 'from upstream' source P15 asks each enrichment to name."},
+      {"principle": "P19", "relation": "input", "why": "Provisional (described only): the page was not read, so it is reported as not examined, with the reason."}
     ]
   },
   {
@@ -433,20 +436,21 @@
     "key": "rulecheck-detections-digest",
     "name": "detections-digest.rulecheck.io",
     "urls": ["https://detections-digest.rulecheck.io/"],
-    "summary": "A website named in the intake whose content could not be read because the host is refused by the network policy; by its name a digest of detections.",
+    "summary": "RuleCheck's Detections Digest: a weekly newsletter on changes to detection rules across more than 40 GitHub repositories (Elastic, Splunk, Google and personal projects; Sigma, KQL, SPL), published on Substack. Known from descriptions elsewhere; the site was not read.",
     "role": "guide",
     "forms": ["none"],
     "platforms": ["any"],
     "artefacts": ["none"],
     "licence": {"name": "unverified", "class": "unverified", "note": "Not read."},
-    "ingest": {"mode": "blocked", "note": "Not read: detections-digest.rulecheck.io is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02); its role is provisional, from its name."},
-    "size": "unknown",
-    "activity": "unknown",
+    "ingest": {"mode": "blocked", "note": "Not read: detections-digest.rulecheck.io is refused by the environment's network policy (HTTP 403 on CONNECT, 2026-12-02)."},
+    "size": "48 issues, free issues only (per a newsletter directory)",
+    "activity": "weekly; over 1.6K Substack subscribers (per its profile as indexed); last issue date unknown",
     "offline": "unknown",
-    "checked": {"state": "unread", "on": "2026-12-02", "by": "none: host refused by the environment's network policy", "gaps": ["what it digests and from where", "terms of use", "whether it is machine-readable"]},
+    "checked": {"state": "described", "on": "2026-12-02", "by": "descriptions in web search results (reletter.com, substack.com/@rulecheck, cybersectools.com): secondary, not confirmed against the site", "gaps": ["the site itself", "which repositories it tracks", "terms of use", "whether issues can be fetched with no network"]},
     "principles": [
-      {"principle": "P2", "relation": "input", "why": "Provisional (not read): its origin and terms are unknown, so nothing of it can be kept until they are recorded."},
-      {"principle": "P19", "relation": "input", "why": "Provisional (not read): reported as not examined, with the reason, until the host can be reached."}
+      {"principle": "P2", "relation": "aid", "why": "Provisional (described only): a weekly digest of rule changes across 40+ detection repositories is a way to learn that an upstream rule changed, which P2's 'upstream version it was taken from' and each change made here depend on."},
+      {"principle": "P18", "relation": "input", "why": "Provisional (described only): it reports week by week on changes to rule syntax, logic and metadata, which is why a finding has to name the rule version it ran."},
+      {"principle": "P19", "relation": "input", "why": "Provisional (described only): known only from descriptions elsewhere, so reported as not examined, with the reason."}
     ]
   },
   {

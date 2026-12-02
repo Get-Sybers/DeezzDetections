@@ -20,6 +20,7 @@ func valid() Catalogue {
 			Roles: []Term{
 				{Term: "rule-corpus", Means: "holds rules", Ingest: []string{"candidate", "blocked"}},
 				{Term: "detection-engine", Means: "runs rules", Ingest: []string{"none"}},
+				{Term: "unclassified", Means: "unknown", Ingest: []string{"blocked"}},
 			},
 			Forms: []Term{
 				{Term: "sigma", Means: "sigma", Kind: "rule", Over: "records"},
@@ -36,8 +37,14 @@ func valid() Catalogue {
 			},
 			Ingest:    []Term{term("candidate"), term("blocked"), term("none")},
 			Relations: []Term{term("input"), term("precedent")},
-			States:    []Term{term("read"), term("partial"), term("unread")},
+			States:    []Term{term("read"), term("partial"), term("described"), term("unread")},
 			Statuses:  []Term{term("stated"), term("begun"), term("held")},
+
+			Methods:           []Term{term("signature")},
+			Traces:            []Term{term("tool-run")},
+			Enrichments:       []Term{term("severity")},
+			EnrichmentSources: []Term{term("upstream"), term("maintainer"), term("method")},
+			TuningKinds:       []Term{term("exclusion")},
 		},
 		Sources: []Source{
 			{
@@ -78,10 +85,18 @@ func TestFixtureIsValid(t *testing.T) {
 func TestProblems(t *testing.T) {
 	unread := func(c *Catalogue) {
 		s := &c.Sources[0]
+		s.Role, s.Forms, s.Platforms, s.Artefacts = "unclassified", []string{"none"}, []string{"any"}, []string{"none"}
 		s.Checked = Check{State: "unread", On: "2026-12-02", By: "none", Gaps: []string{"everything"}}
 		s.Licence = Licence{Name: "unverified", Class: "unverified", Note: "not read"}
 		s.Ingest = Ingest{Mode: "blocked", Note: "not read"}
 		s.Principles[0].Why = "Provisional: by name only."
+	}
+	described := func(c *Catalogue) {
+		s := &c.Sources[0]
+		s.Checked = Check{State: "described", On: "2026-12-02", By: "search results", Gaps: []string{"the page"}}
+		s.Licence = Licence{Name: "unverified", Class: "unverified", Note: "not read"}
+		s.Ingest = Ingest{Mode: "blocked", Note: "not read"}
+		s.Principles[0].Why = "Provisional: described only."
 	}
 	tests := []struct {
 		name   string
@@ -129,11 +144,24 @@ func TestProblems(t *testing.T) {
 		{"partial without gaps", func(c *Catalogue) { c.Sources[0].Checked.State = "partial" }, "that was partial must list what was not checked (P19)"},
 		{"unread without gaps", func(c *Catalogue) { unread(c); c.Sources[0].Checked.Gaps = nil }, "that was unread must list what was not checked (P19)"},
 		{"empty gap", func(c *Catalogue) { c.Sources[0].Checked.Gaps = []string{" "} }, "checked.gaps holds an empty entry"},
-		{"unverified licence on a read source", func(c *Catalogue) { c.Sources[0].Licence.Class = "unverified" }, "licence class unverified goes with state unread, and only with it"},
-		{"unread source with a licence", func(c *Catalogue) { unread(c); c.Sources[0].Licence.Class = "permissive" }, "licence class unverified goes with state unread, and only with it"},
+		{"unverified licence on a read source", func(c *Catalogue) { c.Sources[0].Licence.Class = "unverified" }, "licence class unverified goes with a source whose page was not read"},
+		{"unread source with a licence", func(c *Catalogue) { unread(c); c.Sources[0].Licence.Class = "permissive" }, "licence class unverified goes with a source whose page was not read"},
+		{"described source with a licence", func(c *Catalogue) { described(c); c.Sources[0].Licence.Class = "permissive" }, "licence class unverified goes with a source whose page was not read"},
 		{"unread source let in", func(c *Catalogue) { unread(c); c.Sources[0].Ingest = Ingest{Mode: "candidate"} }, `ingest "candidate" is not allowed under licence class "unverified" (P2)`},
-		{"unread source claims without saying provisional", func(c *Catalogue) { unread(c); c.Sources[0].Principles[0].Why = "It holds rules." }, `the reason starts "Provisional" if and only if the source is unread (P19)`},
-		{"read source claims provisional", func(c *Catalogue) { c.Sources[0].Principles[0].Why = "Provisional guess." }, `the reason starts "Provisional" if and only if the source is unread (P19)`},
+		{"unread source claims without saying provisional", func(c *Catalogue) { unread(c); c.Sources[0].Principles[0].Why = "It holds rules." }, `the reason starts "Provisional" if and only if the source was not read (P19)`},
+		{"described source claims without saying provisional", func(c *Catalogue) { described(c); c.Sources[0].Principles[0].Why = "It holds rules." }, `the reason starts "Provisional" if and only if the source was not read (P19)`},
+		{"read source claims provisional", func(c *Catalogue) { c.Sources[0].Principles[0].Why = "Provisional guess." }, `the reason starts "Provisional" if and only if the source was not read (P19)`},
+		// a role comes from something read or described; unread means unclassified
+		{"unread source given a role", func(c *Catalogue) {
+			unread(c)
+			c.Sources[0].Role = "rule-corpus"
+			c.Sources[0].Forms = []string{"sigma"}
+		}, "role unclassified goes with state unread, and only with it"},
+		{"described source left unclassified", func(c *Catalogue) { described(c); c.Sources[0].Role = "unclassified" }, "role unclassified goes with state unread, and only with it"},
+		{"read source left unclassified", func(c *Catalogue) { c.Sources[0].Role = "unclassified" }, "role unclassified goes with state unread, and only with it"},
+		{"unclassified source that claims something", func(c *Catalogue) { unread(c); c.Sources[0].Platforms = []string{"windows"} }, "an unclassified source claims nothing"},
+		{"described without gaps", func(c *Catalogue) { described(c); c.Sources[0].Checked.Gaps = nil }, "that was described must list what was not checked (P19)"},
+		{"described source let in", func(c *Catalogue) { described(c); c.Sources[0].Ingest = Ingest{Mode: "candidate"} }, `ingest "candidate" is not allowed under licence class "unverified" (P2)`},
 		// assignments: no resource left behind
 		{"no assignment", func(c *Catalogue) { c.Sources[0].Principles = nil }, "assigned to no principle (left behind)"},
 		{"assigned to an unknown principle", func(c *Catalogue) { c.Sources[0].Principles[0].Principle = "P9" }, "names a principle that is not in the ledger"},
