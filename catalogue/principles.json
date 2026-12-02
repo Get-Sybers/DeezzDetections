@@ -17,12 +17,12 @@
   {
     "id": "P4", "title": "Organisation is stated on the rule", "section": "The catalogue", "status": "begun",
     "build": "At resource level role, forms, platforms and artefacts are closed vocabularies in vocab.json; the validator rejects any other term, and docs/resources.md groups the sources only by those fields. The vocabulary for what a rule detects is not started.",
-    "next": "Add 'what is detected' to the vocabulary: an ATT&CK technique plus a second axis for traces that map to no technique (a tool run, a log cleared), taking the survey's cases as the first terms."
+    "next": "Add 'what is detected' to the vocabulary: an ATT&CK technique plus a second axis for traces that map to no technique (a tool run, a log cleared), taking the survey's cases as the first terms. Add a field for the detection method (signature now, a linguistics model later), so that the method is stated on the rule and not implied by its form."
   },
   {
     "id": "P5", "title": "One rule form", "section": "The normal form", "status": "stated",
-    "build": "Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records whether each rule form runs over records, bytes or packets, which bears on the doubt that there may be two normal forms.",
-    "next": "Decide one normal form or two (records and bytes); draft the envelope both share, then translate one Sigma rule and one YARA rule without losing a condition."
+    "build": "Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records what each rule form runs over (records, bytes or packets). The maintainer's direction: Sigma (events), YARA (file contents) and Suricata (network traffic) are each their own method of signature detection, and a linguistics model is to follow later as a further method that is not a signature.",
+    "next": "Settle whether each signature method gets its own rule form under one shared header (key, origin, organisation, tuning, enrichment), as that direction suggests. Keep the header free of anything specific to patterns, so a model can sit under it later, then translate one rule of each method without losing a condition."
   },
   {
     "id": "P6", "title": "One record form", "section": "The normal form", "status": "stated",

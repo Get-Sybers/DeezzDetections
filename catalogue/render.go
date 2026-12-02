@@ -165,7 +165,7 @@ func (c Catalogue) writeInventories(d *doc) {
 			overCount[t.Over]++
 		}
 	}
-	d.f("\nRule forms in use, by what they run over: %d over records, %d over bytes, %d over packets. P5's doubt is whether records and bytes need two normal forms.\n\n",
+	d.f("\nRule forms in use, by what they run over: %d over records, %d over bytes, %d over packets. P5's doubt is whether these kinds share one normal form or each has its own.\n\n",
 		overCount["records"], overCount["bytes"], overCount["packets"])
 
 	d.f("### Platforms and artefacts (P4, P6, P7)\n\n")

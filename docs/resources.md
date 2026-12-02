@@ -136,7 +136,7 @@ The sums the open decisions in PRINCIPLES.md turn on, computed from the register
 | `stix` | data | – | 1 |
 | `none` | data | – | 6 |
 
-Rule forms in use, by what they run over: 10 over records, 1 over bytes, 1 over packets. P5's doubt is whether records and bytes need two normal forms.
+Rule forms in use, by what they run over: 10 over records, 1 over bytes, 1 over packets. P5's doubt is whether these kinds share one normal form or each has its own.
 
 ### Platforms and artefacts (P4, P6, P7)
 
@@ -245,7 +245,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 **Build.** At resource level role, forms, platforms and artefacts are closed vocabularies in vocab.json; the validator rejects any other term, and docs/resources.md groups the sources only by those fields. The vocabulary for what a rule detects is not started.
 
-**Next.** Add 'what is detected' to the vocabulary: an ATT&CK technique plus a second axis for traces that map to no technique (a tool run, a log cleared), taking the survey's cases as the first terms.
+**Next.** Add 'what is detected' to the vocabulary: an ATT&CK technique plus a second axis for traces that map to no technique (a tool run, a log cleared), taking the survey's cases as the first terms. Add a field for the detection method (signature now, a linguistics model later), so that the method is stated on the rule and not implied by its form.
 
 10 resources (2 provisional).
 
@@ -266,9 +266,9 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 
 #### P5. One rule form: stated
 
-**Build.** Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records whether each rule form runs over records, bytes or packets, which bears on the doubt that there may be two normal forms.
+**Build.** Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records what each rule form runs over (records, bytes or packets). The maintainer's direction: Sigma (events), YARA (file contents) and Suricata (network traffic) are each their own method of signature detection, and a linguistics model is to follow later as a further method that is not a signature.
 
-**Next.** Decide one normal form or two (records and bytes); draft the envelope both share, then translate one Sigma rule and one YARA rule without losing a condition.
+**Next.** Settle whether each signature method gets its own rule form under one shared header (key, origin, organisation, tuning, enrichment), as that direction suggests. Keep the header free of anything specific to patterns, so a model can sit under it later, then translate one rule of each method without losing a condition.
 
 10 resources (0 provisional).
 
