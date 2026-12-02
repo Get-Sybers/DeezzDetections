@@ -1,0 +1,97 @@
+{
+  "roles": [
+    {"term": "rule-corpus", "means": "Holds detection rules or queries in an open, machine-readable form.", "ingest": ["candidate", "fetch-only", "blocked"]},
+    {"term": "rule-tooling", "means": "Generates, converts, searches or tests rules, or makes test data; holds no rules to keep.", "ingest": ["none"]},
+    {"term": "detection-engine", "means": "Runs rules, or parses artefacts into records, over an examiner's evidence.", "ingest": ["none"]},
+    {"term": "coverage-map", "means": "Maps rules or tests to ATT&CK or to one another; holds no rule logic of its own.", "ingest": ["reference", "blocked"]},
+    {"term": "finding-catalogue", "means": "A vendor's list of finding types, with no open rule logic.", "ingest": ["reference", "blocked"]},
+    {"term": "reference-data", "means": "A dataset or lookup that enriches or interprets findings.", "ingest": ["reference", "fetch-only", "blocked"]},
+    {"term": "collection-config", "means": "Tells a host what to record, so that rules have data to read.", "ingest": ["reference", "blocked"]},
+    {"term": "guide", "means": "Write-ups, curated links or training: nothing machine-readable to run.", "ingest": ["reference", "blocked"]}
+  ],
+  "forms": [
+    {"term": "sigma", "kind": "rule", "over": "records", "means": "Sigma rule (YAML): conditions over the fields of log events."},
+    {"term": "yara", "kind": "rule", "over": "bytes", "means": "YARA rule: strings and conditions over the bytes of a file or buffer."},
+    {"term": "yara-l", "kind": "rule", "over": "records", "means": "YARA-L (Google SecOps): rules over UDM events, unrelated to YARA's byte rules despite the name."},
+    {"term": "kusto", "kind": "rule", "over": "records", "means": "Kusto Query Language, as in Defender advanced hunting and Sentinel (not Elastic's KQL)."},
+    {"term": "spl", "kind": "rule", "over": "records", "means": "Splunk search processing language."},
+    {"term": "elastic-toml", "kind": "rule", "over": "records", "means": "Elastic detection rule file: TOML metadata around a query."},
+    {"term": "elastic-query", "kind": "rule", "over": "records", "means": "Elastic's KQL, EQL, ES|QL and Lucene queries."},
+    {"term": "suricata", "kind": "rule", "over": "packets", "means": "Suricata (Snort-style) network rule."},
+    {"term": "zeek", "kind": "program", "means": "Zeek script over network events."},
+    {"term": "athena-sql", "kind": "rule", "over": "records", "means": "SQL over cloud logs in Amazon Athena."},
+    {"term": "osquery", "kind": "rule", "over": "records", "means": "osquery SQL over host state tables."},
+    {"term": "velociraptor-vql", "kind": "rule", "over": "records", "means": "Velociraptor Query Language artefact queries."},
+    {"term": "chainsaw-rule", "kind": "rule", "over": "records", "means": "Chainsaw's own rule file, run beside Sigma."},
+    {"term": "auditd", "kind": "config", "means": "auditd rule syntax (auditctl -w and -a lines): what to record, not what to detect."},
+    {"term": "python", "kind": "program", "means": "Python code: a rule body, a tool or a generator."},
+    {"term": "lua", "kind": "program", "means": "Lua code loaded by a sensor."},
+    {"term": "die-js", "kind": "program", "means": "Detect It Easy's JavaScript detection scripts."},
+    {"term": "powershell", "kind": "program", "means": "PowerShell scripts or queries."},
+    {"term": "yaml", "kind": "data", "means": "YAML data files."},
+    {"term": "json", "kind": "data", "means": "JSON or JSON Lines data."},
+    {"term": "csv", "kind": "data", "means": "CSV or plain-text lists."},
+    {"term": "markdown", "kind": "data", "means": "Markdown write-ups that may hold a query beside prose."},
+    {"term": "stix", "kind": "data", "means": "STIX 2.1 indicator bundles."},
+    {"term": "none", "kind": "data", "means": "Holds no machine-readable form."}
+  ],
+  "platforms": [
+    {"term": "windows", "means": "Windows hosts and their logs."},
+    {"term": "linux", "means": "Linux hosts and their logs."},
+    {"term": "macos", "means": "macOS hosts and their logs."},
+    {"term": "ios", "means": "iOS devices."},
+    {"term": "aws", "means": "Amazon Web Services."},
+    {"term": "azure", "means": "Azure resources and Entra ID."},
+    {"term": "gcp", "means": "Google Cloud."},
+    {"term": "microsoft-365", "means": "Microsoft 365 services and Defender XDR."},
+    {"term": "saas", "means": "Other SaaS and identity services: Okta, Google Workspace, GitHub, Slack and the like."},
+    {"term": "network", "means": "Network traffic."},
+    {"term": "container", "means": "Container images and runtimes."},
+    {"term": "any", "means": "Not tied to one platform."}
+  ],
+  "artefacts": [
+    {"term": "event-log", "means": "Raw native logs: evtx, syslog, auditd, journald, the unified log, Sysmon."},
+    {"term": "endpoint-telemetry", "means": "Sensor or EDR streams, such as Defender advanced-hunting tables or macOS Endpoint Security events."},
+    {"term": "cloud-log", "means": "Cloud and SaaS audit and sign-in logs."},
+    {"term": "file-content", "means": "The bytes of files."},
+    {"term": "disk-artefact", "means": "Parsed on-disk structures: MFT, registry hives, SRUM, plists, Prefetch, Amcache."},
+    {"term": "network-capture", "means": "Packet captures and the logs derived from them."},
+    {"term": "container-image", "means": "Docker image layers and exported container tarballs."},
+    {"term": "memory", "means": "Memory images."},
+    {"term": "none", "means": "Reads no artefact: a reference or guide, or a tool of no one kind."}
+  ],
+  "licences": [
+    {"term": "permissive", "means": "MIT, BSD, Apache-2.0, CC0 and rule licences such as DRL: use and redistribution allowed, with notices or attribution.", "ingest": ["candidate", "fetch-only", "reference", "none", "blocked"]},
+    {"term": "copyleft", "means": "GPL family: works derived from it carry the same terms.", "ingest": ["fetch-only", "reference", "none", "blocked"]},
+    {"term": "source-available", "means": "Source readable but use restricted: the Elastic License 2.0 bars offering it as a hosted or managed service.", "ingest": ["fetch-only", "reference", "none", "blocked"]},
+    {"term": "mixed", "means": "Terms differ by item or component: read them per rule or per file.", "ingest": ["candidate", "fetch-only", "reference", "none", "blocked"]},
+    {"term": "none-stated", "means": "No licence file or statement: all rights reserved by default.", "ingest": ["reference", "none", "blocked"]},
+    {"term": "conflicting", "means": "Two statements of the terms disagree.", "ingest": ["reference", "none", "blocked"]},
+    {"term": "site-terms", "means": "Published documentation under the publisher's site terms.", "ingest": ["reference", "none", "blocked"]},
+    {"term": "unverified", "means": "Not read.", "ingest": ["blocked"]}
+  ],
+  "ingest": [
+    {"term": "candidate", "means": "May be brought in as rules once validated (P10): a usable licence and a form the catalogue can hold."},
+    {"term": "fetch-only", "means": "May be fetched for use at build or run, never stored here; its terms go in THIRD_PARTY_NOTICES.md, as for DetectRaptor and ET Open."},
+    {"term": "blocked", "means": "Not to be brought in or copied until the named blocker is cleared."},
+    {"term": "reference", "means": "Not a rule source: read for design, enrichment or test material; nothing is brought in as rules."},
+    {"term": "none", "means": "An engine, library or tool: there is nothing to bring in."}
+  ],
+  "relations": [
+    {"term": "input", "means": "The principle's mechanism acts on this resource's content."},
+    {"term": "precedent", "means": "Shows the principle, or a way of meeting it, in someone else's practice."},
+    {"term": "challenge", "means": "Bears on the principle's 'wrong if' or 'doubt': a case that could show it wrong or in need of change."},
+    {"term": "sample", "means": "Material for the positive or negative samples a rule is tested with."},
+    {"term": "aid", "means": "A tool or map that could help carry the principle out, or against which results can be compared."}
+  ],
+  "states": [
+    {"term": "read", "means": "The page and its licence were read; gaps lists what was not checked."},
+    {"term": "partial", "means": "Part of the resource, or its licence, was not read."},
+    {"term": "unread", "means": "Not read: placed by name only, and kept out of the catalogue until read."}
+  ],
+  "statuses": [
+    {"term": "stated", "means": "Written down; nothing enforces it yet."},
+    {"term": "begun", "means": "Something enforces part of it; none of it yet on rules."},
+    {"term": "held", "means": "A named test enforces it as written."}
+  ]
+}

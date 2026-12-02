@@ -1,0 +1,102 @@
+[
+  {
+    "id": "P1", "title": "One home for a rule", "section": "The catalogue", "status": "begun",
+    "build": "At resource level the register holds each resource once: a URL may sit in one entry only, and three folds were made (Bert-JanP's repository listed twice, elastic/detection-rules reached by two paths, AttackRuleMap's repository and its website). No rule is held yet.",
+    "next": "Choose the working test for 'same detection' (same logic over the same fields, or same hits on a shared corpus) and try it first on mthcht's Sigma and YARA sets and on the Sigma corpora."
+  },
+  {
+    "id": "P2", "title": "Every rule keeps its origin", "section": "The catalogue", "status": "begun",
+    "build": "At resource level every entry records the licence as read, its class, what may be done with the source (ingest), and when and how it was checked. The validator refuses a candidate under copyleft, source-available, conflicting, unstated or unverified terms. Rule-level origin (author, upstream version, changes) is not built.",
+    "next": "Define the rule record's origin block (source key, upstream id and version, author, licence, change log) and have the validator check it against this register."
+  },
+  {
+    "id": "P3", "title": "Keys, not names or paths", "section": "The catalogue", "status": "begun",
+    "build": "At resource level every entry has a stored key, apart from its name and URLs: lowercase and hyphenated, unique, never worked out at read time. A URL can change without the key changing. No rule key is minted yet.",
+    "next": "Mint rule keys when the first rule is brought in, and decide whether an upstream id (a Sigma id, an Elastic rule id) is kept beside the key or becomes it."
+  },
+  {
+    "id": "P4", "title": "Organisation is stated on the rule", "section": "The catalogue", "status": "begun",
+    "build": "At resource level role, forms, platforms and artefacts are closed vocabularies in vocab.json; the validator rejects any other term, and docs/resources.md groups the sources only by those fields. The vocabulary for what a rule detects is not started.",
+    "next": "Add 'what is detected' to the vocabulary: an ATT&CK technique plus a second axis for traces that map to no technique (a tool run, a log cleared), taking the survey's cases as the first terms."
+  },
+  {
+    "id": "P5", "title": "One rule form", "section": "The normal form", "status": "stated",
+    "build": "Nothing yet. The register inventories the source forms (counted in docs/resources.md): the n in P5's n + m. It also records whether each rule form runs over records, bytes or packets, which bears on the doubt that there may be two normal forms.",
+    "next": "Decide one normal form or two (records and bytes); draft the envelope both share, then translate one Sigma rule and one YARA rule without losing a condition."
+  },
+  {
+    "id": "P6", "title": "One record form", "section": "The normal form", "status": "stated",
+    "build": "Nothing yet. The assignments name the record schemas the corpora assume (UDM, Elastic's fields, Panther's schema, Defender tables, Sigma's fields, coreSigma's custom fields) and the record sources the tools produce.",
+    "next": "Choose between adopting ECS or OCSF and defining a set; map goDaemonhunter's and goWindowlicker's outputs to the choice, as P6's doubt asks."
+  },
+  {
+    "id": "P7", "title": "A container is opened, not matched", "section": "The normal form", "status": "stated",
+    "build": "Nothing yet. The survey adds two container kinds P7 does not name, packet captures and Docker images, and lists the macOS ones mac_apt opens.",
+    "next": "Put the container kinds in a vocabulary, decide how memory enters (P7's doubt), and decide whether PCAP and Docker image layers are in scope."
+  },
+  {
+    "id": "P8", "title": "A mapping is stated, never guessed", "section": "The normal form", "status": "stated",
+    "build": "Not under this gate. sigma_records.py already declares pySigma pipelines and drops and counts a rule that needs a field the records lack, for one source pair.",
+    "next": "Hold mapping declarations as data in one place, one per source schema the register names, and fail a rule that needs a missing field."
+  },
+  {
+    "id": "P9", "title": "Nothing is lost in normalising", "section": "The normal form", "status": "stated",
+    "build": "Not under this gate. goyara's hit record already carries the target path and each string's name and offset. The survey gave one resource for this principle: the evidence is thin.",
+    "next": "Define the record's source fields (artefact, position, the raw value beside the normal one) together with the record form."
+  },
+  {
+    "id": "P10", "title": "A rule is valid before it is kept", "section": "Validation and tuning", "status": "begun",
+    "build": "A register validator (catalogue.Problems) runs in the gate through go test: the model for the rule validator. It does not yet validate rules; none are held. The survey gave one resource for this principle: the evidence is thin.",
+    "next": "Extend the validator to rules once the rule record and the normal fields exist: it parses, names known fields, has a mapping for one source, and carries key, origin and organising fields."
+  },
+  {
+    "id": "P11", "title": "A rule is tested both ways", "section": "Validation and tuning", "status": "stated",
+    "build": "Nothing yet. The survey names sources of positive samples (salo, AttackRuleMap's method), a clean-corpus idea (yarGen-Go's goodware database) and a case for the 'no sample' status (coreSigma's 29 unverified rules of 69).",
+    "next": "Choose a clean corpus and the cap per rule, add a 'no sample' status, and compute the Clopper-Pearson upper bound of each rule's fire rate."
+  },
+  {
+    "id": "P12", "title": "Tuning is kept apart from the rule", "section": "Validation and tuning", "status": "stated",
+    "build": "Nothing yet. Two resources hold tuning as prose (ridgeline, mthcht's YARA set); the evidence is thin.",
+    "next": "Define the tuning record (an exclusion or threshold, its reason, its evidence, the rule key it applies to) and extract the first ones from ridgeline's and mthcht's prose."
+  },
+  {
+    "id": "P13", "title": "Status is earned", "section": "Validation and tuning", "status": "stated",
+    "build": "Nothing yet. Three resources carry hand-set cautions or quality claims (agentic-attack-detections, ridgeline, mthcht's Sigma set); coreSigma's 'verified live' count is the shape wanted.",
+    "next": "Define status as a function of the latest test results and refuse a stored status field."
+  },
+  {
+    "id": "P14", "title": "Enrichment adds, never alters", "section": "Enrichment", "status": "stated",
+    "build": "Nothing yet. The first enrichment sources are named: HijackLibs, OAuthSentry, the coverage maps and the vendors' finding catalogues (the last two unread).",
+    "next": "Add an enrichment block beside a rule's logic, with a test that removing every enrichment changes no hit."
+  },
+  {
+    "id": "P15", "title": "Every enrichment has a source", "section": "Enrichment", "status": "stated",
+    "build": "Nothing yet. The register's checked.by names the method behind each recorded fact, the pattern to copy; OAuthSentry's sources.json and mthcht's named generator are precedents.",
+    "next": "Give every enrichment field a source (upstream, maintainer or method) and name the method."
+  },
+  {
+    "id": "P16", "title": "The scanner reads only the normal form", "section": "The scanner", "status": "stated",
+    "build": "Not held. signatures-entry drives five external engines, each with its own rule form; it does not read the catalogue.",
+    "next": "Decide where the scanner's code lives (P16's open doubt); once the normal form exists, make the scanner read only it and keep any rule logic out of its code."
+  },
+  {
+    "id": "P17", "title": "Evidence is never written to", "section": "The scanner", "status": "stated",
+    "build": "Not under this gate. contract.yml declares the input trees read-only; no test hashes an artefact before and after a scan. No surveyed tool states a read-only guarantee, so none can be borrowed.",
+    "next": "Add a hash-before and hash-after test over a fixture image for each container the scanner opens."
+  },
+  {
+    "id": "P18", "title": "Same input, same findings", "section": "The scanner", "status": "stated",
+    "build": "Not held. The scanner's summary line carries its version and a skipped count, but a finding does not name its rule's version.",
+    "next": "Have each finding name the rule key and version, the scanner version, the artefact and the position, and test that two runs match."
+  },
+  {
+    "id": "P19", "title": "Nothing is skipped in silence", "section": "The scanner", "status": "begun",
+    "build": "At resource level every source that was not read is marked unread with its reason, held to ingest 'blocked' by the validator, its assignments marked provisional, and listed in docs/resources.md. The scanner counts skipped items and warns on stderr, but does not report each rule not run.",
+    "next": "Report every rule not run and artefact not read, each with its reason, in the findings output, and settle how 'never collected' (the auditd case) is told from 'clean'."
+  },
+  {
+    "id": "P20", "title": "The scanner runs offline", "section": "The scanner", "status": "begun",
+    "build": "The catalogue's data is embedded in the Go package (go:embed) and a test loads it from an empty directory with no network. The scanner's own rules still come from the image build.",
+    "next": "Embed the normal-form rules the same way, state offline as a requirement (P20's doubt), and test a scan with the network off."
+  }
+]
