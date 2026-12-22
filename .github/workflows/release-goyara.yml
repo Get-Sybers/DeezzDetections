@@ -1,0 +1,76 @@
+name: Release goyara
+
+# A goyara release, started by pushing a tag goyara/vX.Y.Z on main. The tag is
+# what a consumer pins the goyara module by (the Go module proxy serves
+# github.com/Get-Sybers/DeezzDetections/goyara at that version); this workflow
+# adds the ruleset it is released with. It runs the repository's YARA import
+# (detectraptor.py: the pinned DetectRaptor sets, each checked by sha256, merged
+# into one detectraptor.yar), proves goyara compiles the result, and attaches
+# the file and its sha256 to the release. The import's pin, not this workflow,
+# decides what the ruleset holds.
+
+on:
+  push:
+    tags: ["goyara/v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the release and upload its assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag is on main
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          git fetch --no-tags --depth=200 origin main
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::a goyara release is tagged on main only"
+            exit 1
+          fi
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: goyara/go.mod
+          cache-dependency-path: goyara/go.sum
+
+      - name: libyara for goyara (cgo)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libyara-dev pkg-config
+
+      - name: The ruleset, from the YARA import
+        run: |
+          python3 -I detectraptor.py --rules-dir "$RUNNER_TEMP/rules"
+          cp "$RUNNER_TEMP/rules/detectraptor/detectraptor.yar" "$RUNNER_TEMP/detectraptor.yar"
+
+      - name: goyara compiles it
+        working-directory: goyara
+        run: |
+          go build -trimpath -o "$RUNNER_TEMP/goyara" .
+          "$RUNNER_TEMP/goyara" --rules "$RUNNER_TEMP/detectraptor.yar" --compile-to "$RUNNER_TEMP/detectraptor.yarc"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd "$RUNNER_TEMP"
+          sha256sum detectraptor.yar > detectraptor.yar.sha256
+          cat detectraptor.yar.sha256
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "goyara ${TAG#goyara/}" \
+            --notes "goyara ${TAG#goyara/}: pin the module github.com/Get-Sybers/DeezzDetections/goyara@${TAG#goyara/}. detectraptor.yar is the ruleset of the repository's YARA import at this tag; its sha256 is in detectraptor.yar.sha256." \
+            detectraptor.yar detectraptor.yar.sha256

@@ -8,6 +8,21 @@ is `0`, anything may change without notice.
 ## [Unreleased]
 
 ### Added
+- **goyara scans files, and the members of archives, with nothing unpacked**
+  ([#5](https://github.com/Get-Sybers/DeezzDetections/issues/5)). Given files,
+  goyara scans each file's own bytes whole, then, when gomount's `archive`
+  package (v0.5.0) opens it as an archive by its content, every member: ZIP and
+  the formats built on it (EPUB, CBZ, OOXML), RAR 1.5 to 5, 7z, tar,
+  ISO 9660, UDF and CAB, archives inside archives included. A member's bytes come
+  from the decoder and are scanned in memory up to `--max-bytes`; a hit names it
+  `<file>!<member>`. What could not be read (encrypted, truncated, corrupt,
+  unsupported, over a limit) is an `uninspected` record and exit 2, never a clean
+  scan. `--max-members`, `--max-unpacked` and `--max-depth` bound one archive.
+- **goyara loads compiled rules, and saves them** (`--compile-to`), so a consumer
+  that runs it once per file compiles the rules once.
+- **Releases of goyara** (`goyara/vX.Y.Z` tags): the `Release goyara` workflow
+  attaches the ruleset of the repository's YARA import, `detectraptor.yar`, and
+  its sha256, after goyara has compiled it.
 - **The repository, from GoDFIR-toolz's signatures lane.** The `signatures/`
   folder of [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz) at
   `55678a0` moved here with its history (`git subtree split`):

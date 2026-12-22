@@ -16,6 +16,7 @@ package main
 import (
 	"archive/tar"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -90,12 +91,22 @@ func (o Options) source() string {
 	return "disk"
 }
 
-// LoadRules compiles a .yar rules file into a scannable ruleset. The file may use
+// LoadRules compiles a .yar rules file into a scannable ruleset, or loads one
+// compiled before (isCompiled). A source file may use
 // `include` directives (the DetectRaptor set is one detectraptor.yar that
 // includes many rule files); includes resolve relative to the file's own
 // directory, so the whole set compiles from the single top-level path. A compile
 // error is returned with the offending file:line messages libyara reported.
 func LoadRules(path string) (*yara.Rules, error) {
+	if compiled, err := isCompiled(path); err != nil {
+		return nil, err
+	} else if compiled {
+		rules, err := yara.LoadRules(path)
+		if err != nil {
+			return nil, fmt.Errorf("load compiled rules %s: %w", path, err)
+		}
+		return rules, nil
+	}
 	c, err := yara.NewCompiler()
 	if err != nil {
 		return nil, fmt.Errorf("new yara compiler: %w", err)
@@ -118,6 +129,23 @@ func LoadRules(path string) (*yara.Rules, error) {
 		return nil, fmt.Errorf("finalize rules from %s: %w", path, err)
 	}
 	return rules, nil
+}
+
+// isCompiled reports whether path holds rules libyara compiled and saved
+// (--compile-to, or yarac): they start with the magic "YARA". Such a file is
+// loaded as it is; it must come from the same libyara version.
+func isCompiled(path string) (bool, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+	head := make([]byte, 4)
+	n, err := io.ReadFull(f, head)
+	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) && !errors.Is(err, io.EOF) {
+		return false, err
+	}
+	return n == 4 && string(head) == "YARA", nil
 }
 
 // compileErr enriches a compiler error with the concrete file:line messages
