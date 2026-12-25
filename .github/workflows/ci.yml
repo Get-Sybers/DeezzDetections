@@ -161,3 +161,12 @@ jobs:
             echo "::error::a required job failed, was cancelled or was skipped"
             exit 1
           fi
+
+  # Release the version the changelog names, once every check has passed on
+  # main and its tag is not there yet.
+  release:
+    needs: [all_green]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-release-version.yml@v0.3.0
+    permissions:
+      contents: write # the tag and the release

@@ -12,7 +12,7 @@ GOYARA_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"          # the goyara Go module root
 # gomount: a local checkout when GOMOUNT_DIR is set, else its published module
 # at GOMOUNT_VERSION (the version the signatures image bakes)
 GOMOUNT_DIR="${GOMOUNT_DIR:-}"
-GOMOUNT_VERSION="${GOMOUNT_VERSION:-0.4.0}"
+GOMOUNT_VERSION="${GOMOUNT_VERSION:-0.6.0}"
 WORK="${WORK:-/work}"                               # writable scratch (also holds the image)
 IMG="${IMG:-$WORK/ntfs.img}"
 SECTORS="${SECTORS:-40960}"                         # 40960 * 512 = 20 MiB superfloppy

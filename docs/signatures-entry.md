@@ -1,11 +1,13 @@
 # `get-sybers/signatures` — the detection lane in one image
 
 > The image is built by [GoDFIR-toolz](https://github.com/Get-Sybers/GoDFIR-toolz)
-> from its `signatures/Dockerfile`; the code it runs lives in this repository.
-> Paths below are this repository's.
+> from its `signatures/Dockerfile`, which installs the code from this repository's
+> releases. Paths below are this repository's.
 
-One hardened image for the whole detection lane: **YARA + Suricata**
-(Debian) **+ Hayabusa** (pinned release zip, sha256-verified at build time —
+One hardened image for the whole detection lane: **YARA** (built from its
+release tag, `YARA_VERSION` + `YARA_COMMIT`) **+ Suricata** (from Debian's
+backports, which carry upstream's newest release)
+**+ Hayabusa** (pinned release zip, sha256-verified at build time —
 `HAYABUSA_VERSION` + `HB_SHA_*` build args; the build asserts the baked binary
 is that version and provides `dfir-timeline`) **+ Zircolite** (the pinned
 [Zircolite](https://github.com/wagga40/Zircolite) release bundle, the same way:
@@ -116,8 +118,10 @@ suricata also needs writable `/var/run/suricata` and `/var/log/suricata`
 
 Each item runs `hayabusa dfir-timeline --directory <item> --output
 <item dir>/timeline.jsonl --output-type jsonl --profile <profile> --no-wizard
---utc --quiet --quiet-errors --rules <rules>` from the baked hayabusa home
-(`dfir-timeline` is hayabusa 4's one timeline command; `--quiet-errors` keeps
+--enable-sacl-rules --utc --quiet --quiet-errors --rules <rules>` from the baked
+hayabusa home (`dfir-timeline` is hayabusa 4's one timeline command;
+`--enable-sacl-rules` keeps the rules that need file or registry auditing, which
+hayabusa leaves out unless asked; `--quiet-errors` keeps
 hayabusa from saving an error log under its home's `logs/`, read-only in the
 image, which would abort the scan on an unreadable `.evtx`). An image with no
 `.evtx` (a Linux or Mac disk) is an empty timeline, not a failure: hayabusa
@@ -210,7 +214,7 @@ plain syslog yields nothing in raw mode.
 | `SIGNATURES_SCAN_MAX_BYTES` | `33554432` | goyara's per-file scan cap in bytes |
 
 Each image runs `gomount stream [--filter …] [--volume N] <image> | goyara
---rules <rules> --json - --max-bytes N` in-process; goyara's exit 2 (some
+--rules <rules> --json - --max-bytes N` in-process; exit 2 of either (some
 files unreadable) is a warning, the hits are kept.
 
 ## Output

@@ -17,7 +17,7 @@ and never calls this); fetching is online-only by contract.
 
 Stdlib only (urllib, tarfile, io).
 
-    python3 suricata_rules.py --rules-dir <suricata-rules>
+    python3 suricata_rules.py --rules-dir <suricata-rules> [--engine-version 8.0]
 """
 from __future__ import annotations
 
@@ -25,16 +25,18 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 import tarfile
 import urllib.request
 
 # Pinned upstream addressing: ET Open, by Suricata engine version. ET publishes a
 # rolling tarball per version; we pin the VERSION path (stable), not the content
-# (it rolls daily — see the module docstring). To advance: bump _SURICATA_VER to
-# match the get-sybers/signatures image's Suricata engine.
-_SURICATA_VER = "7.0.10"
-_ET_OPEN_URL = f"https://rules.emergingthreats.net/open/suricata-{_SURICATA_VER}/emerging.rules.tar.gz"
+# (it rolls daily — see the module docstring). ET keeps one address per release
+# series: a build passes the series of the engine it installed (--engine-version),
+# and this is the one taken without it.
+_SURICATA_VER = "8.0"
+_ET_OPEN_URL = "https://rules.emergingthreats.net/open/suricata-{}/emerging.rules.tar.gz"
 _RULES_FILE = "suricata.rules"
 
 
@@ -68,7 +70,7 @@ def _download(url: str) -> bytes:
         return resp.read()
 
 
-def fetch(rules_dir: str, *, url: str = _ET_OPEN_URL, force: bool = False) -> dict:
+def fetch(rules_dir: str, *, url: str = _ET_OPEN_URL.format(_SURICATA_VER), force: bool = False) -> dict:
     """Provision ``<rules_dir>/suricata.rules`` from ET Open.
 
     Skips if the ruleset already exists (delete it or pass ``force=True`` to
@@ -103,10 +105,14 @@ def main(argv: list[str] | None = None) -> int:
                     "<rules-dir>/suricata.rules.")
     ap.add_argument("--rules-dir", required=True,
                     help="Suricata rules dir (baked into the image at build time)")
-    ap.add_argument("--url", default=_ET_OPEN_URL, help="override the ET Open tarball URL")
+    ap.add_argument("--engine-version", default=_SURICATA_VER, metavar="X.Y",
+                    help="the Suricata release series to take the rules for (default: %(default)s)")
+    ap.add_argument("--url", help="override the ET Open tarball URL")
     ap.add_argument("--force", action="store_true", help="refresh an existing ruleset")
     args = ap.parse_args(argv)
-    res = fetch(args.rules_dir, url=args.url, force=args.force)
+    if not re.fullmatch(r"\d+\.\d+(\.\d+)?", args.engine_version):
+        ap.error(f"--engine-version: {args.engine_version!r} is no version")
+    res = fetch(args.rules_dir, url=args.url or _ET_OPEN_URL.format(args.engine_version), force=args.force)
     json.dump(res, sys.stdout)
     sys.stdout.write("\n")
     return 0

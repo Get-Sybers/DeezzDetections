@@ -25,6 +25,11 @@ Stdlib only (urllib, gzip, hashlib), like the rest of the signatures package.
 
     python3 detectraptor.py --rules-dir <yara-rules>
 
+A build that pins DetectRaptor itself hands over a git checkout of the commit it
+chose, whose id already names every byte in it, and nothing is downloaded:
+
+    python3 detectraptor.py --rules-dir <yara-rules> --checkout <DetectRaptor>
+
 or implicitly: the yara lane's ``--fetch`` calls :func:`fetch` when the merged
 file is absent.
 """
@@ -43,7 +48,7 @@ import urllib.request
 # tampered with — same discipline as dev-scripts/samples-manifest.tsv. To advance
 # the pin: bump _PIN, re-run with --print-hashes, paste the new digests.
 _REPO = "mgreen27/DetectRaptor"
-_PIN = "c67158a0d7414b241e995e82ee33d8dc8325c949"  # master @ 2026-09-27
+_PIN = "5d75cf8901e53d8bab1031e0f448d22929997e86"  # master @ 2026-12-20
 _RAW = f"https://raw.githubusercontent.com/{_REPO}/{_PIN}/yara/"
 
 # name -> (upstream file, sha256 of the download, gzipped?). Merge precedence is
@@ -51,25 +56,25 @@ _RAW = f"https://raw.githubusercontent.com/{_REPO}/{_PIN}/yara/"
 ASSETS: dict[str, tuple[str, str, bool]] = {
     "webshells": (
         "webshells.yar",
-        "82863773fa63be52597b1f687d1e354aa5c42a0f12395a0e4f356dd73f09ff37", False),
+        "faa3f501289287142883ada9f86f309216646f78101152c5dbf44e1f19913f82", False),
     "windows_file": (
         "full_windows_file.yar.gz",
-        "b636e8273caadd7d2a12f8c0a2f127294a8f2dcf83754dffa20f592ae11cdcd7", True),
+        "40b0ce235e0bc2db2e71efea202929bbafb6e41b1a5a90eccd70716226af5d95", True),
     "linux_file": (
         "full_linux_file.yar.gz",
-        "269ecf7e847a1dc32517ae332dd311a8455e06394b049bbd312904ea4da9c1e0", True),
+        "804a2108b964f609be8b0d3530dc8ccdeffea23d6ec63f31467e1e7392ee4a4e", True),
     "macos_file": (
         "full_macos_file.yar.gz",
-        "8ee05bb97f51ee79722fe8fd9dc6dfe639c7ced166dd855a1ecf6a3c2c13d113", True),
+        "dcad8053fb452c88f0be810ec6c2b21e6c7fc2508b931a694863c8c188f841f7", True),
     "windows_process": (
         "full_windows_process.yar",
-        "954973a791fa0e0065797dde5fad08aa9548f06903b83b86a7b4ef6d3b5e4ff5", False),
+        "19acd47a64a7819f2b681b98ab3dadcf6a38466091299c5dd89c2d734bd5adcb", False),
     "linux_process": (
         "full_linux_process.yar",
-        "c46277253696d0f9530a7fb7d6094e6083b82b3f4a291ad1674cc830c200b50a", False),
+        "02c0e812c790ca775c2111951d6a45dc643c33cd3cdec1d0c7b6de5ae198bd85", False),
     "macos_process": (
         "full_macos_process.yar",
-        "a6ce7f4a0576c5948b1076eed9691e2b3651aade4bbbc57bda50558a0b317b07", False),
+        "5ccfb5645e805e369652f048c607ea8790b2cb2247c8d069c85f009e0d8eba92", False),
 }
 
 # NOT fetched: yara/yara-rules-full.yar (20 MB) — it IS the YARA-Forge "full"
@@ -146,14 +151,32 @@ def print_hashes(pin: str) -> None:
         print(f"{name}: {digest}  # {fname} @ {pin}")
 
 
-def fetch(rules_dir: str, *, assets: list[str] | None = None, force: bool = False) -> dict:
+def _checked_out(checkout: str) -> str:
+    """The commit a DetectRaptor checkout stands on (a detached HEAD holds its id)."""
+    with open(os.path.join(checkout, ".git", "HEAD"), encoding="ascii") as fh:
+        commit = fh.read().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError(f"{checkout} is on a branch ({commit}); check out the commit itself")
+    return commit
+
+
+def _read(checkout: str, fname: str, gzipped: bool) -> bytes:
+    with open(os.path.join(checkout, "yara", fname), "rb") as fh:
+        blob = fh.read()
+    return gzip.decompress(blob) if gzipped else blob
+
+
+def fetch(rules_dir: str, *, assets: list[str] | None = None, force: bool = False,
+          checkout: str | None = None) -> dict:
     """Provision the merged DetectRaptor ruleset under ``rules_dir``.
 
-    Downloads each pinned asset (in-memory, nothing staged on disk), verifies its
-    sha256, merges, and writes ``<rules_dir>/detectraptor/detectraptor.yar``.
+    Downloads each pinned asset (in-memory, nothing staged on disk) and verifies
+    its sha256, or reads it from ``checkout``, merges, and writes
+    ``<rules_dir>/detectraptor/detectraptor.yar``.
     Skips everything if the merged file already exists (delete it or pass
     ``force=True`` to refresh). Returns a summary dict; raises on hash mismatch.
     """
+    pin = _checked_out(checkout) if checkout else _PIN
     names = list(assets) if assets else list(ASSETS)
     unknown = [n for n in names if n not in ASSETS]
     if unknown:
@@ -165,13 +188,13 @@ def fetch(rules_dir: str, *, assets: list[str] | None = None, force: bool = Fals
     named_texts = []
     for name in names:
         fname, sha, gz = ASSETS[name]
-        blob = _download(_RAW + fname, sha, gz)
+        blob = _read(checkout, fname, gz) if checkout else _download(_RAW + fname, sha, gz)
         named_texts.append((fname, blob.decode("utf-8", errors="replace")))
     merged, stats = merge_rules(named_texts)
 
     header = (
         "// DetectRaptor YARA rules — fetched and merged into get-sybers/signatures at build, do not edit.\n"
-        f"// Upstream: https://github.com/{_REPO} @ {_PIN}\n"
+        f"// Upstream: https://github.com/{_REPO} @ {pin}\n"
         f"// Assets:   {', '.join(ASSETS[n][0] for n in names)}\n"
         "// Duplicate rule identifiers across upstream sets are dropped (first wins);\n"
         "// per-rule meta (author, source_url, license_url) is upstream's, unmodified.\n"
@@ -184,7 +207,7 @@ def fetch(rules_dir: str, *, assets: list[str] | None = None, force: bool = Fals
     os.replace(tmp, out)
     rules = sum(s["kept"] for s in stats.values())
     return {"tool": "detectraptor", "output": out, "skipped": False,
-            "rules": rules, "sources": stats}
+            "pin": pin, "rules": rules, "sources": stats}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -198,6 +221,9 @@ def main(argv: list[str] | None = None) -> int:
                          "required unless --print-hashes")
     ap.add_argument("--assets", action="append", choices=list(ASSETS),
                     help="asset to include (repeatable); default all")
+    ap.add_argument("--checkout", metavar="DIR",
+                    help="read the assets from this git checkout of DetectRaptor, at the "
+                         "commit it stands on, instead of downloading the pinned ones")
     ap.add_argument("--force", action="store_true", help="refresh an existing merged file")
     ap.add_argument("--print-hashes", metavar="PIN", nargs="?", const=_PIN, default=None,
                     help="print each asset's sha256 at PIN (default: the current pin) "
@@ -208,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not args.rules_dir:
         ap.error("--rules-dir is required (unless --print-hashes)")
-    res = fetch(args.rules_dir, assets=args.assets, force=args.force)
+    res = fetch(args.rules_dir, assets=args.assets, force=args.force, checkout=args.checkout)
     import json
     json.dump(res, sys.stdout)
     sys.stdout.write("\n")

@@ -62,7 +62,8 @@ licence's copyright holder.
 
 [`detectraptor.py`](detectraptor.py) downloads the YARA
 rulesets from [mgreen27/DetectRaptor](https://github.com/mgreen27/DetectRaptor)
-— commit-pinned, per-asset sha256-verified — and merges them into the image at
+— commit-pinned, per-asset sha256-verified, or read from a checkout of the
+commit a build chose — and merges them into the image at
 `/opt/dxdfir/yara-rules/detectraptor/detectraptor.yar`. Terms are layered:
 
 - **DetectRaptor itself declares no repository-level licence.** Treat the
@@ -129,8 +130,8 @@ layered:
 
 `goyara` links [VirusTotal/yara](https://github.com/VirusTotal/yara)
 (BSD-3-Clause) through [hillu/go-yara](https://github.com/hillu/go-yara)
-(BSD-2-Clause, the `go.mod` pin). The image installs libyara from Debian, with
-its copyright file.
+(BSD-2-Clause, the `go.mod` pin). The image builds libyara from the release tag
+its Dockerfile pins.
 
 ## go.yaml.in/yaml/v3 — linked by the translators, not by the scanner
 
