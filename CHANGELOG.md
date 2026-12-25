@@ -7,7 +7,7 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
-## [0.6.0] - 2026-12-25
+## [0.6.0] - 2026-12-26
 
 The first release of the root module. `signatures-entry` continues the version
 numbers it had in GoDFIR-toolz, where the published image carries 0.5.0. goyara is
@@ -96,6 +96,9 @@ released beside it as v0.1.1.
   had auditing is in its evidence.
 - goyara v0.1.1 reads archives with gomount v0.6.0 (v0.5.0), whose
   `golang.org/x/text` is free of CVE-2026-56851. Both modules name Go 1.27.5.
+- `contract.yml` is written in block form, byte for byte the copy GoDFIR-toolz drives
+  the image by, so that the image's build can compare the two. No variable, default or
+  exit code changes.
 - The rule importers take DetectRaptor of 20 December and ET Open's rules for
   Suricata 8.0 where a build names nothing else.
 - The module paths are now `github.com/Get-Sybers/DeezzDetections` and
