@@ -35,14 +35,20 @@ How to drive the scanner today (sub-tools, environment, output, exit codes):
 ## How it is built and run
 
 The `get-sybers/signatures` image is built by GoDFIR-toolz from its
-`signatures/Dockerfile`, on its shared hardening and release workflow. The
-image's own pins (Hayabusa, Zircolite, SigmaHQ, gomount) live in that
-Dockerfile. DX_DFIR runs the image through the `godfir_signatures` role of
-`get_sybers.godfir_run`.
+`signatures/Dockerfile`, on its shared hardening and release workflow. It
+installs `signatures-entry` and goyara from the releases of this repository, and
+takes the rule importers and `scan-list.sh` from the root module at the same
+version. The image's own pins (those two versions, YARA, Hayabusa, Zircolite,
+SigmaHQ, DetectRaptor, gomount) live in that Dockerfile. DX_DFIR runs the image
+through the `godfir_signatures` role of `get_sybers.godfir_run`.
 
-GoDFIR-toolz still builds from its own copy of this code, as of its commit
-`55678a0`. The next step moves its build to a tagged release of this
-repository and removes the copy there, as was done for godaemonhunter.
+## Releases
+
+- **The root module** (`signatures-entry`): a pull request adds a version section
+  to [CHANGELOG.md](CHANGELOG.md). Once CI has passed on `main`, that version is
+  tagged `vX.Y.Z` and released.
+- **goyara**: a tag `goyara/vX.Y.Z` pushed on `main`
+  ([goyara/README.md](goyara/README.md#releases)).
 
 ## Development
 

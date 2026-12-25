@@ -7,7 +7,21 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
+The first release of the root module. `signatures-entry` continues the version
+numbers it had in GoDFIR-toolz, where the published image carries 0.5.0. goyara is
+released beside it as v0.1.1.
+
 ### Added
+- **Releases of the root module.** A version section here, once CI has passed on
+  `main`, is tagged and released by BalrogsGate's release workflow. The
+  `get-sybers/signatures` image installs `signatures-entry` and goyara from these
+  releases.
+- **`detectraptor.py --checkout DIR`** reads DetectRaptor's rules from a git checkout
+  at the commit it stands on, and downloads nothing: a build that pins the commit
+  itself needs no hashes beside it. **`suricata_rules.py --engine-version X.Y`** takes
+  ET Open's rules for the release series of the engine a build installed.
 - **goyara scans files, and the members of archives, with nothing unpacked**
   ([#5](https://github.com/Get-Sybers/DeezzDetections/issues/5)). Given files,
   goyara scans each file's own bytes whole, then, when gomount's `archive`
@@ -77,6 +91,16 @@ is `0`, anything may change without notice.
   installed for goyara, and both modules are gated.
 
 ### Changed
+- **The hayabusa lane asks for the rules that need file or registry auditing**
+  (`--enable-sacl-rules`). Hayabusa 4.6 leaves them out by itself, and whether a host
+  had auditing is in its evidence.
+- goyara v0.1.1 reads archives with gomount v0.6.0 (v0.5.0), whose
+  `golang.org/x/text` is free of CVE-2026-56851. Both modules name Go 1.27.5.
+- `contract.yml` is written in block form, byte for byte the copy GoDFIR-toolz drives
+  the image by, so that the image's build can compare the two. No variable, default or
+  exit code changes.
+- The rule importers take DetectRaptor of 20 December and ET Open's rules for
+  Suricata 8.0 where a build names nothing else.
 - The module paths are now `github.com/Get-Sybers/DeezzDetections` and
   `github.com/Get-Sybers/DeezzDetections/goyara`.
 - goyara's end-to-end test installs gomount from its published module
@@ -84,6 +108,9 @@ is `0`, anything may change without notice.
   it from a local checkout.
 
 ### Fixed
+- **The disk image scan kept no hit when one file could not be read.** gomount ends
+  with exit 2 then, and the lane took any exit but 0 for a failed item: on a freshly
+  made NTFS image that was every scan. It is a warning now, as goyara's exit 2 is.
 - The code now passes golangci-lint, with no change in behaviour:
   - errors are matched with `errors.As` and `errors.Is`, not type assertions;
   - ignored errors are discarded explicitly;

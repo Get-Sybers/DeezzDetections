@@ -1,9 +1,9 @@
 module github.com/Get-Sybers/DeezzDetections/goyara
 
-go 1.27.1
+go 1.27.5
 
 require (
-	github.com/Get-Sybers/gomount v0.5.0
+	github.com/Get-Sybers/gomount v0.6.0
 	github.com/hillu/go-yara/v4 v4.3.4
 )
 
@@ -21,5 +21,5 @@ require (
 	github.com/stangelandcl/ppmd v0.1.1 // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
 	go4.org v0.0.0-20260112195520-a5071408f32f // indirect
-	golang.org/x/text v0.40.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
