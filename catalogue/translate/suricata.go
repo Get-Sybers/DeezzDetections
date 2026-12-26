@@ -91,14 +91,27 @@ func extractSuricata(file []byte, sid string) (string, error) {
 		if t := strings.TrimSpace(line); t == "" || strings.HasPrefix(t, "#") {
 			continue
 		}
-		if m := sidInRule.FindStringSubmatch(line); m != nil && m[1] == sid {
-			found = append(found, strings.TrimSpace(line))
+		if line = strings.TrimSpace(line); hasSID(line, sid) {
+			found = append(found, line)
 		}
 	}
 	if len(found) != 1 {
 		return "", fmt.Errorf("suricata: %d rules with sid %s in the file, want exactly 1", len(found), sid)
 	}
 	return found[0], nil
+}
+
+// hasSID reports whether the rule on a line has the sid as its option: a msg or
+// a value may hold text that only looks like it. A line that does not parse is
+// searched for that text all the same, so that its rule is refused and not said
+// to be absent.
+func hasSID(line, sid string) bool {
+	_, opts, err := parseSuricata(line)
+	if err != nil {
+		m := sidInRule.FindStringSubmatch(line)
+		return m != nil && m[1] == sid
+	}
+	return slices.ContainsFunc(opts, func(o rawOption) bool { return o.k == "sid" && o.v == sid })
 }
 
 // rawOption is one option as the source wrote it, and split at its first colon.

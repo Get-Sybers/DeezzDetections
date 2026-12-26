@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("import \"\nrule R {\nmeta:\nmitre_att = \"T1\xa8\xa8\xa8\xa8003, T100\"\nn = 1\nstrings:\n$a1 = \"\\\\ \\t\\r\\n\\\"\" wide fullword condition:010of ($00)\n} ")

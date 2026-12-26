@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("alert 0 00 0 00 0 00(within:sid:0;)")

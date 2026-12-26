@@ -229,8 +229,9 @@ type yaraRule struct {
 }
 
 type yparser struct {
-	t   []ytok
-	pos int
+	t     []ytok
+	pos   int
+	depth int // of the parentheses open
 }
 
 func (p *yparser) peek() ytok {
@@ -450,12 +451,12 @@ func (p *yparser) list(sep string, item func() (catalogue.Cond, error)) ([]catal
 }
 
 func (p *yparser) not() (catalogue.Cond, error) {
-	if p.peek().kind != "ident" || p.peek().text != "not" {
-		return p.primary()
+	negated := false
+	for ; p.peek() == (ytok{"ident", "not"}); p.next() { // not not x is x
+		negated = !negated
 	}
-	p.next()
-	inner, err := p.not()
-	if err != nil {
+	inner, err := p.primary()
+	if err != nil || !negated {
 		return inner, err
 	}
 	if inner.Not != nil {
@@ -469,10 +470,14 @@ func (p *yparser) primary() (catalogue.Cond, error) {
 	switch {
 	case t.text == "(":
 		p.next()
+		if p.depth++; p.depth > maxNesting {
+			return catalogue.Cond{}, refuse("a condition with parentheses more than %d deep", maxNesting)
+		}
 		c, err := p.or()
 		if err != nil {
 			return c, err
 		}
+		p.depth--
 		return c, p.expect("punct", ")")
 	case t.kind == "ident" && t.text == "filesize":
 		p.next()
@@ -605,8 +610,9 @@ func renderCond(c catalogue.Cond, outer int) string {
 }
 
 // canon drops what carries no meaning for the comparison of two spellings of
-// one condition: parentheses (grouping is checked by the round trip), and "any
-// of", which YARA defines as "1 of".
+// the same strings or condition: parentheses (grouping is checked by the round
+// trip), "any of", which YARA defines as "1 of", a not of a not, the zeros a
+// number starts with, and whether a tab or a carriage return is escaped.
 func canon(toks []ytok) []ytok {
 	var out []ytok
 	for i, t := range toks {
@@ -614,6 +620,12 @@ func canon(toks []ytok) []ytok {
 		case t.text == "(" || t.text == ")":
 		case t.kind == "ident" && t.text == "any" && i+1 < len(toks) && toks[i+1].text == "of":
 			out = append(out, ytok{"num", "1"})
+		case t.kind == "ident" && t.text == "not" && len(out) > 0 && out[len(out)-1] == t:
+			out = out[:len(out)-1]
+		case t.kind == "num":
+			out = append(out, ytok{"num", strings.TrimLeft(t.text, "0")})
+		case t.kind == "str":
+			out = append(out, ytok{"str", strings.NewReplacer("\t", `\t`, "\r", `\r`).Replace(t.text)})
 		default:
 			out = append(out, t)
 		}
@@ -623,16 +635,16 @@ func canon(toks []ytok) []ytok {
 
 // checkYARARoundTrip is the translator's check that it lost nothing. The
 // strings and the condition are written back out and read again: the tokens of
-// what was written must be the tokens of what was read (parentheses aside, and
-// "any of" as "1 of"), and the condition read from the writing must be the
-// condition that was read from the source.
+// what was written must be the tokens of what was read (but for the spellings
+// canon levels), and the condition read from the writing must be the condition
+// that was read from the source.
 func checkYARARoundTrip(r *yaraRule) error {
 	strToks, err := lexYARA(renderStrings(r.strs))
 	if err != nil {
 		return lossError("the strings it wrote do not read back: %v", err)
 	}
-	if !slices.Equal(strToks, r.strToks) {
-		return lossError("the strings it wrote differ from the source's in their tokens (a non-canonical escape, or a modifier lost)")
+	if !slices.Equal(canon(strToks), canon(r.strToks)) {
+		return lossError("the strings it wrote differ from the source's in their tokens (an escape or a modifier lost)")
 	}
 	text := renderCond(r.cond, 0)
 	condToks, err := lexYARA(text)

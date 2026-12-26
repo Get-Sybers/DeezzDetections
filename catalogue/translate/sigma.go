@@ -173,7 +173,10 @@ func (t *sigmaTranslator) resolve(name string) (string, error) {
 	return "", refuse("the field %q, which is not in the field set", name)
 }
 
-type selection struct{ node catalogue.Node }
+type selection struct {
+	node  catalogue.Node
+	tests int // how many its YAML states
+}
 
 func (t *sigmaTranslator) detection(n *yaml.Node) (*catalogue.Node, []string, error) {
 	det, err := mapping(n)
@@ -205,6 +208,7 @@ func (t *sigmaTranslator) detection(n *yaml.Node) (*catalogue.Node, []string, er
 		if err != nil {
 			return nil, nil, fmt.Errorf("selection %s: %w", name, err)
 		}
+		s.tests = len(l)
 		sels[name] = s
 		names = append(names, name)
 		leaves = append(leaves, l...)
@@ -416,6 +420,8 @@ type condParser struct {
 	names []string
 	sels  map[string]selection
 	used  map[string]bool
+	depth int // of the parentheses open
+	tests int // in the selections named so far
 }
 
 func (p *condParser) peek() string {
@@ -472,15 +478,15 @@ func (p *condParser) list(sep string, item func() (catalogue.Node, error)) ([]ca
 }
 
 func (p *condParser) not() (catalogue.Node, error) {
-	if p.peek() != "not" {
-		return p.atom()
+	negated := false
+	for ; p.peek() == "not"; p.next() { // not not x is x
+		negated = !negated
 	}
-	p.next()
-	inner, err := p.not()
-	if err != nil {
+	inner, err := p.atom()
+	if err != nil || !negated {
 		return inner, err
 	}
-	if inner.Not != nil { // not not x is x
+	if inner.Not != nil {
 		return *inner.Not, nil
 	}
 	return catalogue.Node{Not: &inner}, nil
@@ -492,6 +498,9 @@ func (p *condParser) atom() (catalogue.Node, error) {
 	case tok == "":
 		return catalogue.Node{}, refuse("a condition that ends too soon")
 	case tok == "(":
+		if p.depth++; p.depth > maxNesting {
+			return catalogue.Node{}, refuse("a condition with parentheses more than %d deep", maxNesting)
+		}
 		n, err := p.or()
 		if err != nil {
 			return n, err
@@ -499,6 +508,7 @@ func (p *condParser) atom() (catalogue.Node, error) {
 		if p.next() != ")" {
 			return n, refuse("a condition with an unclosed parenthesis")
 		}
+		p.depth--
 		return n, nil
 	case (tok == "1" || tok == "all") && p.peek() == "of":
 		p.next()
@@ -512,8 +522,16 @@ func (p *condParser) atom() (catalogue.Node, error) {
 		}
 		return catalogue.Node{}, refuse("the condition names %q, which is no selection", tok)
 	}
-	p.used[tok] = true
-	return p.sels[tok].node, nil
+	return p.take(tok)
+}
+
+// take gives the node of a selection the condition names.
+func (p *condParser) take(name string) (catalogue.Node, error) {
+	p.used[name] = true
+	if p.tests += p.sels[name].tests; p.tests > maxTests {
+		return catalogue.Node{}, refuse("a condition of more than %d tests, those of a selection counted at every mention", maxTests)
+	}
+	return p.sels[name].node, nil
 }
 
 func (p *condParser) quantified(q string) (catalogue.Node, error) {
@@ -537,9 +555,12 @@ func (p *condParser) quantified(q string) (catalogue.Node, error) {
 		return catalogue.Node{}, refuse("%s of %q, which matches no selection", q, pat)
 	}
 	var parts []catalogue.Node
-	for _, n := range picked {
-		p.used[n] = true
-		parts = append(parts, p.sels[n].node)
+	for _, name := range picked {
+		n, err := p.take(name)
+		if err != nil {
+			return n, err
+		}
+		parts = append(parts, n)
 	}
 	if q == "all" {
 		return group("all", parts), nil

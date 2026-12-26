@@ -220,9 +220,11 @@ files unreadable) is a warning, the hits are kept.
 ## Output
 
 `<item>` is the input path relative to the sub-tool's `INPUT_DIR` with path
-separators and whitespace folded to `_`. The record or index file named after
-the sub-tool is written last and marks the item done; an item whose file
-exists is skipped on the next run unless `FORCE` is set.
+separators and whitespace folded to `_`. Two inputs whose names fold to one
+(`a b` and `a_b`) get a hash of their path besides, so that each has a folder of
+its own. The record or index file named after the sub-tool is written last and
+marks the item done; an item whose file exists is skipped on the next run unless
+`FORCE` is set.
 
 | Sub-tool | Per item | `records` |
 | --- | --- | --- |

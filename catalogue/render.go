@@ -25,12 +25,11 @@ func (d *doc) row(cells ...string) {
 func (d *doc) f(format string, args ...any) { fmt.Fprintf(&d.Builder, format, args...) }
 
 // cell makes text safe inside a Markdown table cell: a pipe would end the cell,
-// a newline the row, and a less-than sign followed by a word would be read as an
-// HTML tag and vanish, as artex-<role> would.
+// and so would an escaped one behind a backslash, a line break the row, and a
+// less-than sign followed by a word would be read as an HTML tag and vanish, as
+// artex-<role> would.
 func cell(s string) string {
-	s = strings.ReplaceAll(s, "|", `\|`)
-	s = strings.ReplaceAll(s, "<", "&lt;")
-	return strings.ReplaceAll(s, "\n", " ")
+	return strings.NewReplacer(`\`, `\\`, "|", `\|`, "<", "&lt;", "\n", " ", "\r", " ").Replace(s)
 }
 
 // Markdown renders the catalogue as docs/resources.md: every resource

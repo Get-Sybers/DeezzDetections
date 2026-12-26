@@ -48,6 +48,15 @@ func refuse(format string, args ...any) error {
 	return &Refusal{Construct: fmt.Sprintf(format, args...)}
 }
 
+// What the condition of one rule may ask for. Parentheses without an end fill
+// the stack, which ends the process and cannot be caught, and a large selection
+// named again and again fills the memory. A rule written to be read comes near
+// neither.
+const (
+	maxNesting = 100     // parentheses inside one another
+	maxTests   = 100_000 // tests, those of a selection counted at every mention
+)
+
 // lossError is returned when a translator's own check finds that its result
 // does not match its source: a bug in the translator, not a property of the
 // rule.

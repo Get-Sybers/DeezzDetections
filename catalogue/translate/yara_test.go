@@ -123,6 +123,7 @@ func TestYARARefusals(t *testing.T) {
 		{"a wildcard outside an of", rule("        $a1 = \"x\"\n", "$a*"), "outside an of"},
 		{"a quantifier of none", rule("        $a = \"x\"\n", "none of them"), "the quantifier"},
 		{"a zero quantifier", rule("        $a = \"x\"\n", "0 of them"), "the quantifier"},
+		{"parentheses that would fill the stack", rule("        $a = \"x\"\n", strings.Repeat("(", 300_000)+"$a"), "parentheses more than 100 deep"},
 		{"an unclosed string", "rule R\n{\n    strings:\n        $a = \"x\n    condition:\n        $a\n}\n", "runs over a line"},
 	}
 	for _, tc := range tests {
@@ -147,6 +148,32 @@ func TestYARARefusals(t *testing.T) {
 	}
 	if _, err := YARA([]byte(yaraFile+"\n"+yaraFile), "Second"); err == nil || !strings.Contains(err.Error(), "2 rules called Second") {
 		t.Errorf("a name that is not unique: %v", err)
+	}
+}
+
+// What YARA reads as the same rule becomes the same normal form, however it is
+// spelt.
+func TestYARASpellings(t *testing.T) {
+	normal := func(str, cond string) string {
+		t.Helper()
+		res, err := YARA([]byte("rule R\n{\n    strings:\n        $a = "+str+"\n    condition:\n        "+cond+"\n}\n"), "R")
+		if err != nil {
+			t.Fatalf("%s, %s: %v", str, cond, err)
+		}
+		b, _ := json.Marshal(res.Normal)
+		return string(b)
+	}
+	for _, tc := range []struct{ str, cond, same string }{
+		{`"x"`, "not not $a", "$a"},
+		{`"x"`, "not (not (not $a))", "not $a"},
+		{`"x"`, "01 of them", "any of them"},
+	} {
+		if got, want := normal(tc.str, tc.cond), normal(tc.str, tc.same); got != want {
+			t.Errorf("%s is %s and %s is %s", tc.cond, got, tc.same, want)
+		}
+	}
+	if got, want := normal("\"a\tb\rc\"", "$a"), normal(`"a\tb\rc"`, "$a"); got != want {
+		t.Errorf("a tab and a carriage return as they are give %s, escaped %s", got, want)
 	}
 }
 

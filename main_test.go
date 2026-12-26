@@ -38,7 +38,7 @@ func TestParseYaraOutput(t *testing.T) {
 		"0x2f0:$s2: base64_decode\n" +
 		"Plain_Rule /scan/host/bin/tool.exe\n" +
 		"garbage-without-space\n"
-	got := parseYaraOutput(strings.NewReader(text), "/scan")
+	got := parseYaraOutput(strings.NewReader(text), "/scan", nil)
 	if len(got) != 2 {
 		t.Fatalf("matches = %d, want 2: %+v", len(got), got)
 	}
@@ -73,6 +73,30 @@ func TestYaraDiscoverAndProcess(t *testing.T) {
 	var m yaraMatch
 	if err := json.Unmarshal(out.Bytes(), &m); err != nil || m.Rule != "Hit_Rule" || m.Target != "hostA/www/x.php" {
 		t.Errorf("record = %+v (%v)", m, err)
+	}
+	// a name with a line break is one name: its second line is no hit on hostA
+	odd := "a\nCobalt_Strike " + filepath.Join(in, "hostA", "www", "x.php")
+	if err := os.MkdirAll(filepath.Join(items[0], filepath.Dir(odd)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(items[0], odd), []byte("x"), 0o644)
+	linked := filepath.Join(in, "linked") // yara follows an item that is a link
+	if err := os.Symlink(items[0], linked); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range []string{items[0], linked} {
+		yaraBinary = stub(t, "yara", `printf 'Hit_Rule %s\n0x0:$a: x\n' `+shQuote(filepath.Join(item, odd)))
+		out.Reset()
+		if n, err := processYara(cfg, item, t.TempDir(), &out); err != nil || n != 1 {
+			t.Fatalf("process = %d, %v: %s", n, err, out.String())
+		}
+		if err := json.Unmarshal(out.Bytes(), &m); err != nil || m.Rule != "Hit_Rule" || m.Target != filepath.Join(filepath.Base(item), odd) || len(m.Strings) != 1 {
+			t.Errorf("record = %+v (%v)", m, err)
+		}
+	}
+	// and so is the name of the item itself
+	if got := brokenNames(filepath.Join(items[0], odd)); len(got) != 1 {
+		t.Errorf("broken names of the file itself: %q", got)
 	}
 	yaraBinary = stub(t, "yara", "exit 1")
 	if _, err := processYara(cfg, items[0], t.TempDir(), &bytes.Buffer{}); err == nil {
