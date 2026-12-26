@@ -10,6 +10,18 @@ import (
 // doc is a Markdown document under construction.
 type doc struct{ strings.Builder }
 
+// row writes a row of a table; an empty cell is one space.
+func (d *doc) row(cells ...string) {
+	d.f("|")
+	for _, cell := range cells {
+		if cell != "" {
+			d.f(" %s", cell)
+		}
+		d.f(" |")
+	}
+	d.f("\n")
+}
+
 func (d *doc) f(format string, args ...any) { fmt.Fprintf(&d.Builder, format, args...) }
 
 // cell makes text safe inside a Markdown table cell: a pipe would end the cell,
@@ -192,7 +204,7 @@ func (c Catalogue) writeInventories(d *doc) {
 			t := c.Vocab.Artefacts[i].Term
 			at, an = "`"+t+"`", fmt.Sprint(len(art[t]))
 		}
-		d.f("| %s | %s | | %s | %s |\n", pt, pn, at, an)
+		d.row(pt, pn, "", at, an)
 	}
 
 	d.f("\n### Licence classes and what may be done with a resource (P2)\n\n")
@@ -303,14 +315,11 @@ func (c Catalogue) writeMatrix(d *doc) {
 	})
 	for i := range all {
 		s := &all[i]
-		d.f("| `%s` |", s.Key)
+		cells := []string{"`" + s.Key + "`"}
 		for j := range c.Ledger {
-			if mark := matrixMark(s, c.Ledger[j].ID); mark != "" {
-				d.f(" %s", mark)
-			}
-			d.f(" |")
+			cells = append(cells, matrixMark(s, c.Ledger[j].ID))
 		}
-		d.f("\n")
+		d.row(cells...)
 	}
 	d.f("\n")
 }
