@@ -17,7 +17,7 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ## 1. The resources, by role
 
 | Role | What it is | Resources |
-|---|---|---|
+| --- | --- | --- |
 | `rule-corpus` | Holds detection rules or queries in an open, machine-readable form. | 17 |
 | `rule-tooling` | Generates, converts, searches or tests rules, or makes test data; holds no rules to keep. | 3 |
 | `detection-engine` | Runs rules, or parses artefacts into records, over an examiner's evidence. | 6 |
@@ -31,7 +31,7 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ### `rule-corpus` (17)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)<br>`agentic-attack-detections` | kusto, sigma, suricata, zeek, yara, spl, elastic-query, stix, csv | microsoft-365, network | permissive: MIT | `candidate` | `read` |
 | [Bert-JanP/Hunting-Queries-Detection-Rules](https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules)<br>`bertjanp-hunting-queries` | kusto, markdown | windows, azure, microsoft-365 | permissive: BSD-3-Clause | `candidate` | `read` |
 | [chronicle/detection-rules](https://github.com/chronicle/detection-rules)<br>`chronicle-detection-rules` | yara-l, yaml, python | any | permissive: Apache-2.0 | `candidate` | `read` |
@@ -53,7 +53,7 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ### `rule-tooling` (3)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [splunk/salo](https://github.com/splunk/salo)<br>`salo` | python, yaml | any | permissive: Apache-2.0 | `none` | `read` |
 | [frack113/SigmaForge](https://github.com/frack113/SigmaForge)<br>`sigmaforge` | python, sigma | any | permissive: MIT | `none` | `read` |
 | [Neo23x0/yarGen-Go](https://github.com/Neo23x0/yarGen-Go)<br>`yargen-go` | yara | any | copyleft: GPL-3.0 | `none` | `read` |
@@ -61,7 +61,7 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ### `detection-engine` (6)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [WithSecureOpenSource/chainsaw](https://github.com/WithSecureOpenSource/chainsaw)<br>`chainsaw` | sigma, chainsaw-rule, json, csv | windows | copyleft: GPL-3.0 | `none` | `read` |
 | [horsicq/Detect-It-Easy](https://github.com/horsicq/detect-it-easy)<br>`detect-it-easy` | die-js, yara | any | permissive: MIT | `none` | `read` |
 | [hillu/go-yara](https://github.com/hillu/go-yara)<br>`go-yara` | yara | any | permissive: BSD-2-Clause | `none` | `read` |
@@ -72,13 +72,13 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ### `coverage-map` (1)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [krdmnbrk/AttackRuleMap (attackrulemap.com)](https://attackrulemap.com/) · [url 2](https://github.com/krdmnbrk/AttackRuleMap)<br>`attackrulemap` | json, sigma, spl | windows | permissive: Apache-2.0 | `reference` | `partial` |
 
 ### `finding-catalogue` (3)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [Amazon GuardDuty active finding types](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html)<br>`aws-guardduty-finding-types` | none | aws | unverified | `blocked` | `described` |
 | [Microsoft Defender for Cloud alerts reference](https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-reference)<br>`azure-defender-for-cloud-alerts` | none | azure | unverified | `blocked` | `described` |
 | [ExabeamLabs/Content-Library-CIM2 (archived snapshot)](https://web.archive.org/web/20251221192935/https://github.com/ExabeamLabs/Content-Library-CIM2)<br>`exabeam-content-library-cim2` | none | any | unverified | `blocked` | `described` |
@@ -86,20 +86,20 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ### `reference-data` (2)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [wietze/HijackLibs](https://github.com/wietze/HijackLibs)<br>`hijacklibs` | yaml, markdown | windows | copyleft: GPL-3.0 | `fetch-only` | `read` |
 | [OAuthSentry/oauthsentry.github.io](https://github.com/OAuthSentry/oauthsentry.github.io)<br>`oauthsentry` | csv, json, python | azure, saas | mixed: MIT (code); mirrored data under its upstream licences | `fetch-only` | `partial` |
 
 ### `collection-config` (1)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [Neo23x0/auditd (audit.rules)](https://github.com/Neo23x0/auditd/blob/master/audit.rules)<br>`neo23x0-auditd` | auditd | linux | permissive: Apache-2.0 | `reference` | `read` |
 
 ### `guide` (3)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [tomwechsler/Active_Directory_Advanced_Threat_Hunting](https://github.com/tomwechsler/Active_Directory_Advanced_Threat_Hunting)<br>`ad-advanced-threat-hunting` | powershell, markdown | windows | none-stated | `reference` | `read` |
 | [silascutler/awesome-docker-malware-analysis](https://github.com/silascutler/awesome-docker-malware-analysis)<br>`awesome-docker-malware-analysis` | python, markdown | container | none-stated | `reference` | `read` |
 | [detections-digest.rulecheck.io](https://detections-digest.rulecheck.io/)<br>`rulecheck-detections-digest` | none | any | unverified | `blocked` | `described` |
@@ -107,7 +107,7 @@ Resources are grouped by **role**, a closed vocabulary (P4). Where a resource's 
 ### `unclassified` (2)
 
 | Resource | Forms | Platforms | Licence | Ingest | Read |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | [rulehound.com](https://rulehound.com/)<br>`rulehound` | none | any | unverified | `blocked` | `unread` |
 | [SANS-hosted shared file (Egnyte link)](https://sansorg.egnyte.com/dl/KTc16ldiqv)<br>`sans-egnyte-file` | none | any | unverified | `blocked` | `unread` |
 
@@ -118,7 +118,7 @@ The sums the open decisions in PRINCIPLES.md turn on, computed from the register
 ### Forms (P5: the n in n + m)
 
 | Form | Kind | Runs over | Resources |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `sigma` | rule | records | 9 |
 | `yara` | rule | bytes | 10 |
 | `yara-l` | rule | records | 1 |
@@ -149,7 +149,7 @@ Rule forms in use, by what they run over: 10 over records, 1 over bytes, 1 over 
 ### Platforms and artefacts (P4, P6, P7)
 
 | Platform | Resources | | Artefact | Resources |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `windows` | 12 | | `event-log` | 13 |
 | `linux` | 6 | | `endpoint-telemetry` | 9 |
 | `macos` | 3 | | `cloud-log` | 9 |
@@ -159,14 +159,14 @@ Rule forms in use, by what they run over: 10 over records, 1 over bytes, 1 over 
 | `gcp` | 2 | | `container-image` | 1 |
 | `microsoft-365` | 7 | | `memory` | 0 |
 | `saas` | 3 | | `none` | 5 |
-| `network` | 5 | |  |  |
-| `container` | 1 | |  |  |
-| `any` | 14 | |  |  |
+| `network` | 5 | | | |
+| `container` | 1 | | | |
+| `any` | 14 | | | |
 
 ### Licence classes and what may be done with a resource (P2)
 
 | Licence class | Candidate | Fetch only | Reference | None | Blocked |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `permissive` | 11 | 0 | 2 | 5 | 0 |
 | `copyleft` | 0 | 1 | 0 | 3 | 0 |
 | `source-available` | 0 | 2 | 0 | 0 | 0 |
@@ -193,7 +193,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 10 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | ThreatDefence/agentic-attack-detections<br>`agentic-attack-detections` | README: some indicators belong to more than one framework, so duplicates have to be folded inside this source before any across sources. |
 | input | Bert-JanP/Hunting-Queries-Detection-Rules<br>`bertjanp-hunting-queries` | Listed twice in issue 3: one entry here, both lines kept in the intake. Its README names SlimKQL's repository as another adopter of the same template. |
 | input | mdecrevoisier/SIGMA-detection-rules<br>`mdecrevoisier-sigma` | Rule names overlap with other Sigma content (not yet checked): a first corpus on which to try P1's same-detection test. |
@@ -214,7 +214,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 19 resources (4 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | tomwechsler/Active_Directory_Advanced_Threat_Hunting<br>`ad-advanced-threat-hunting` | No licence is stated, so nothing is copied and the mapping stays unused until the author states terms. |
 | input | Bert-JanP/Hunting-Queries-Detection-Rules<br>`bertjanp-hunting-queries` | BSD-3-Clause, and the README asks for attribution: it travels with each query brought in. |
 | input | elastic/detection-rules<br>`elastic-detection-rules` | ELv2 restricts use as a hosted or managed service, and third-party rules keep their own notices (NOTICE.txt): per-rule licence facts P2 has to carry. |
@@ -244,7 +244,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 4 resources (1 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | elastic/detection-rules<br>`elastic-detection-rules` | rules/ holds a _deprecated folder beside the live ones, so a rule can change path and stay the same rule: the case for P3's stable key. |
 | input | FalconForceTeam/FalconFriday<br>`falconfriday` | No machine-readable id or metadata schema is shown on the page, so keys would have to be minted here and tied to the upstream path and commit. |
 | input | microsoft/Microsoft-365-Defender-Hunting-Queries<br>`ms365-defender-hunting-queries` | Queries changed repositories when this one was deprecated: a reference by path or URL breaks, which a stable key survives. |
@@ -259,7 +259,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 11 resources (3 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | tomwechsler/Active_Directory_Advanced_Threat_Hunting<br>`ad-advanced-threat-hunting` | Holds a Windows event-ID to ATT&CK technique mapping file (named, not opened): the kind of table the technique vocabulary and field mappings need, if its licence is ever cleared. |
 | input | krdmnbrk/AttackRuleMap (attackrulemap.com)<br>`attackrulemap` | Indexes rules by ATT&CK technique through the Atomic tests that exercise them. |
 | input | Amazon GuardDuty active finding types<br>`aws-guardduty-finding-types` | Provisional (described only): types are grouped by data source, affected resource and protection plan: a vendor taxonomy of what is detected, to hold against P4's closed vocabulary and its doubt about detections with no ATT&CK technique. |
@@ -283,7 +283,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 10 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | ThreatDefence/agentic-attack-detections<br>`agentic-attack-detections` | One content set held as Sigma, Suricata, Zeek, YARA, Kusto, SPL and Elastic forms, with generated conversions: the spread of source forms a normal form has to take in. |
 | input | chronicle/detection-rules<br>`chronicle-detection-rules` | YARA-L is an event-rule form despite its name, a third beside Sigma and Kusto, and must not be mistaken for YARA's byte rules. |
 | input | elastic/detection-rules<br>`elastic-detection-rules` | TOML around KQL or EQL queries over Elastic's field names: one more source form, with its own import and export tooling. |
@@ -304,7 +304,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 7 resources (1 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | elastic/detection-rules<br>`elastic-detection-rules` | Rules are written against Elastic's field names: another record schema P6 must map to or from when it chooses between adopting and defining one. |
 | input | ExabeamLabs/Content-Library-CIM2 (archived snapshot)<br>`exabeam-content-library-cim2` | Provisional (described only): built on Exabeam's Common Information Model 2.0, a hierarchical common event schema: one more to weigh in P6's adopt-or-define choice. |
 | input | ydkhatri/mac_apt<br>`mac-apt` | Plugins turn macOS artefacts into rows (CSV, JSONL, SQLite, XLSX); its UNIFIEDLOGS plugin is removed, so unified-log records need another source. |
@@ -322,7 +322,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 6 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | elastic/protections-artifacts (yara/rules)<br>`elastic-protections-yara` | Rules for files run over the files an image or collection holds, never against the container itself, as P7 has it. |
 | precedent | WithSecureOpenSource/chainsaw<br>`chainsaw` | Reads loose evtx, MFT and registry-derived files and lists no disk-image input: opening a container is left to another tool, as P7 has it. |
 | precedent | horsicq/Detect-It-Easy<br>`detect-it-easy` | Identifies PE, ELF, Mach-O, APK, IPA, JAR, ZIP and ISO9660 by content: identification by content, as the scan sub-tool does through gomount identify. |
@@ -339,7 +339,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 6 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | Bert-JanP/Hunting-Queries-Detection-Rules<br>`bertjanp-hunting-queries` | Most queries target Defender and cloud tables: a declared mapping is needed before any runs on raw logs, otherwise the rule is reported as not run. |
 | input | chronicle/detection-rules<br>`chronicle-detection-rules` | Rules depend on UDM field names, so running them elsewhere needs a declared mapping to UDM fields; without it they are not run, and say so. |
 | input | FalconForceTeam/FalconFriday<br>`falconfriday` | Queries read Defender advanced-hunting tables, so they run on raw evtx or Sysmon only through a declared mapping; without one the rule must be reported as not run. |
@@ -356,7 +356,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 1 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | precedent | hillu/go-yara<br>`go-yara` | goyara's hit record, built on it, carries the rule, namespace, target path and each string's name and offset: a finding traceable to the bytes. |
 
 ### Validation and tuning
@@ -370,7 +370,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 1 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | precedent | elastic/detection-rules<br>`elastic-detection-rules` | Its Python module ships validate-all and test commands: a precedent for refusing a rule that does not validate before it is kept. |
 
 #### P11. A rule is tested both ways: stated
@@ -382,7 +382,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 7 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | mthcht/ThreatHunting-Keywords-yara-rules<br>`mthcht-yara` | A broad set and a strict set from one source: each rule's false-fire bound over clean files is what tells them apart. |
 | precedent | Nebulock-Inc/macos-coresigma (coreSigma)<br>`nebulock-coresigma` | README: '40 of 69 rules are verified live'. The other 29 are the rules with no sample that P11's doubt says must carry a status, not a pass. |
 | precedent | panther-labs/panther-analysis (rules)<br>`panther-analysis` | Per-rule YAML metadata includes Tests next to LogTypes and Severity: rules that ship with their own samples. |
@@ -400,7 +400,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 2 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | mthcht/ThreatHunting-Keywords-yara-rules<br>`mthcht-yara` | README: rules for greyware tools expect more false positives and need triage: tuning is known to be needed before the first run. |
 | input | ridgelinecyberdefence/Enterprise-Detection-Engineering<br>`ridgeline-detection-engineering` | Each entry explains false positives and tuning in prose: raw material for tuning recorded as separate facts, with a reason and evidence. |
 
@@ -413,7 +413,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 4 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | precedent | Nebulock-Inc/macos-coresigma (coreSigma)<br>`nebulock-coresigma` | Verified state is a measured count rather than a label set by hand, the shape P13 wants status to take. |
 | challenge | ThreatDefence/agentic-attack-detections<br>`agentic-attack-detections` | README: treat every rule as experimental until run on your own data. A blanket caution set by hand, which P13 replaces with a status worked out per rule from test results. |
 | challenge | mthcht/ThreatHunting-Keywords-sigma-rules<br>`mthcht-sigma` | The README calls its own rules low quality: a claim of status that P13 would replace with one worked out from test results. |
@@ -430,7 +430,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 5 resources (2 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | krdmnbrk/AttackRuleMap (attackrulemap.com)<br>`attackrulemap` | The test-to-rule map is enrichment beside a rule (technique coverage), not logic. |
 | input | Amazon GuardDuty active finding types<br>`aws-guardduty-finding-types` | Provisional (described only): some severities vary by context, so the same finding type can carry different severities: severity is enrichment about a hit, not a fixed property of the rule. |
 | input | Microsoft Defender for Cloud alerts reference<br>`azure-defender-for-cloud-alerts` | Provisional (described only): each alert lists a description, severity and MITRE tactic: enrichment kept beside the detection logic, which this catalogue does not show. |
@@ -446,7 +446,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 6 resources (1 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | Microsoft Defender for Cloud alerts reference<br>`azure-defender-for-cloud-alerts` | Provisional (described only): the severity and tactic of each alert are the vendor's own: the 'from upstream' source P15 asks each enrichment to name. |
 | input | ViperHawk/MITRE_Alerts<br>`mitre-alerts` | Its severity assessments are maintainer-assigned: the 'from the maintainer' source P15 requires each enrichment to name. |
 | input | Neo23x0/yarGen-Go<br>`yargen-go` | A rule it generates has a method to record: the tool and version, and whether LLM string selection was on (--no-llm turns it off). |
@@ -465,7 +465,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 4 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | precedent | WithSecureOpenSource/chainsaw<br>`chainsaw` | Detections are rule files the binary loads, and Sigma rules are not even bundled since v2: engine and rules are separable. |
 | precedent | hillu/go-yara<br>`go-yara` | The scanner's YARA path hands compiled rules to libyara as data; no detection logic sits in the Go code. |
 | challenge | elastic/protections-artifacts (ransomware/artifact.lua)<br>`elastic-ransomware-lua` | The detection logic is a script the sensor loads: the opposite of a scanner with no detection logic in its code. |
@@ -480,7 +480,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 3 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | challenge | WithSecureOpenSource/chainsaw<br>`chainsaw` | The page makes no read-only statement for the evidence it parses: P17's guarantee cannot be borrowed from the tool. |
 | challenge | ydkhatri/mac_apt<br>`mac-apt` | The page makes no read-only statement for the images it opens: not a guarantee P17 can borrow. |
 | challenge | cisagov/Malcolm<br>`malcolm` | The page makes no read-only statement for the captures it ingests: not a guarantee P17 can borrow. |
@@ -494,7 +494,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 3 resources (1 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | ThreatDefence/agentic-attack-detections<br>`agentic-attack-detections` | Counts differ between releases (2.7.0 against the current one), so a finding has to name the rule-set version it ran. |
 | input | detections-digest.rulecheck.io<br>`rulecheck-detections-digest` | Provisional (described only): it reports week by week on changes to rule syntax, logic and metadata, which is why a finding has to name the rule version it ran. |
 | challenge | Neo23x0/yarGen-Go<br>`yargen-go` | Optional LLM string selection makes generation unrepeatable: reproducibility begins only once the generated rule is fixed text with its own version. |
@@ -508,7 +508,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 11 resources (6 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | input | silascutler/awesome-docker-malware-analysis<br>`awesome-docker-malware-analysis` | A Docker image handed to the scanner today is an unsupported container: it must be reported as skipped, with the reason. |
 | input | Amazon GuardDuty active finding types<br>`aws-guardduty-finding-types` | Provisional (described only): the page was not read, so it is reported as not examined, with the reason. |
 | input | Microsoft Defender for Cloud alerts reference<br>`azure-defender-for-cloud-alerts` | Provisional (described only): the page was not read, so it is reported as not examined, with the reason. |
@@ -530,7 +530,7 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 6 resources (0 provisional).
 
 | Relation | Resource | Why |
-|---|---|---|
+| --- | --- | --- |
 | precedent | WithSecureOpenSource/chainsaw<br>`chainsaw` | Runs locally with no network, from a release binary or a build. |
 | precedent | hillu/go-yara<br>`go-yara` | cgo with libyara 4.3 or later, with static build tags: the engine can travel with the scanner. |
 | precedent | cisagov/Malcolm<br>`malcolm` | Ships as container images, Kubernetes manifests or an ISO, so it can be carried to an isolated machine (not verified beyond the page). |
@@ -543,52 +543,52 @@ Status: **stated** is written down and nothing enforces it; **begun** means some
 **I** input, **P** precedent, **C** challenge, **S** sample, **A** aid; lower case marks a provisional claim about a resource whose page was not read. Every row has a mark, so no resource is left behind. Every column has a mark, so no principle is ignored.
 
 | Resource | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | P12 | P13 | P14 | P15 | P16 | P17 | P18 | P19 | P20 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `agentic-attack-detections` | I |  |  | P | I |  |  |  |  |  |  |  | C |  |  |  |  | I |  |  |
-| `bertjanp-hunting-queries` | I | I |  | P |  |  |  | I |  |  |  |  |  |  |  |  |  |  |  |  |
-| `chronicle-detection-rules` |  |  |  |  | I | P |  | I |  |  |  |  |  |  |  |  |  |  |  |  |
-| `elastic-detection-rules` |  | I | I |  | I | I |  |  |  | P |  |  |  |  |  |  |  |  |  |  |
-| `elastic-protections-yara` |  | I |  |  | C |  | I |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `elastic-ransomware-lua` |  | C |  |  | C |  |  |  |  |  |  |  |  |  |  | C |  |  | I |  |
-| `falconfriday` |  | I | I | I | C |  |  | I |  |  |  |  |  |  |  |  |  |  |  |  |
-| `mdecrevoisier-sigma` | I | I |  | P | C |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `mitre-alerts` |  | C |  | I |  |  |  |  |  |  |  |  |  |  | I |  |  |  |  |  |
-| `ms365-defender-hunting-queries` | I | I | I | P |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `mthcht-sigma` | I | C |  |  |  |  |  |  |  |  |  |  | C |  | P |  |  |  |  |  |
-| `mthcht-yara` | I |  |  |  |  |  |  |  |  |  | I | I |  |  |  |  |  |  |  |  |
-| `nebulock-coresigma` |  |  |  |  |  | I |  | P |  |  | P |  | P |  |  |  |  |  | P |  |
-| `panther-analysis` |  |  |  |  | C | I |  |  |  |  | P |  |  |  |  | C |  |  |  |  |
-| `ridgeline-detection-engineering` |  |  |  |  | I |  |  |  |  |  | P | I | C |  |  |  |  |  |  |  |
-| `signature-base` | I | P |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | I |  |
-| `slimkql-hunting-queries` | I | I |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `salo` |  |  |  |  |  |  |  |  |  |  | S |  |  |  |  |  |  |  |  |  |
-| `sigmaforge` | A |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | P |
-| `yargen-go` |  |  |  |  |  |  |  |  |  |  | S |  |  |  | I |  |  | C |  |  |
-| `chainsaw` |  |  |  |  |  | A | P | P |  |  |  |  |  |  |  | P | C |  |  | P |
-| `detect-it-easy` |  |  |  |  | C |  | P |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `go-yara` |  |  |  |  |  |  |  |  | P |  |  |  |  |  |  | P |  |  |  | P |
-| `mac-apt` |  |  |  |  |  | I | P |  |  |  |  |  |  |  |  |  | C |  |  |  |
-| `malcolm` |  |  |  |  |  |  | C |  |  |  |  |  |  |  |  |  | C |  |  | P |
-| `yara-scanner` |  | C |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | C |
-| `attackrulemap` | A |  |  | I |  |  |  |  |  |  | S |  |  | I | P |  |  |  |  |  |
-| `aws-guardduty-finding-types` |  |  | p | i |  |  |  |  |  |  |  |  |  | i |  |  |  |  | i |  |
-| `azure-defender-for-cloud-alerts` |  |  |  | i |  |  |  |  |  |  |  |  |  | i | i |  |  |  | i |  |
-| `exabeam-content-library-cim2` |  | c |  | i |  | i |  |  |  |  |  |  |  |  |  |  |  |  | i |  |
-| `hijacklibs` |  | I |  |  |  |  |  |  |  |  |  |  |  | I |  |  |  |  |  |  |
-| `oauthsentry` |  | I |  |  |  |  |  |  |  |  |  |  |  | I | P |  |  |  |  | C |
-| `neo23x0-auditd` |  |  |  |  |  |  |  | I |  |  |  |  |  |  |  |  |  |  | C |  |
-| `ad-advanced-threat-hunting` |  | I |  | I |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `awesome-docker-malware-analysis` |  |  |  |  |  |  | C |  |  |  |  |  |  |  |  |  |  |  | I |  |
-| `rulecheck-detections-digest` |  | a |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | i | i |  |
-| `rulehound` |  | i |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | i |  |
-| `sans-egnyte-file` |  | i |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | i |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `agentic-attack-detections` | I | | | P | I | | | | | | | | C | | | | | I | | |
+| `bertjanp-hunting-queries` | I | I | | P | | | | I | | | | | | | | | | | | |
+| `chronicle-detection-rules` | | | | | I | P | | I | | | | | | | | | | | | |
+| `elastic-detection-rules` | | I | I | | I | I | | | | P | | | | | | | | | | |
+| `elastic-protections-yara` | | I | | | C | | I | | | | | | | | | | | | | |
+| `elastic-ransomware-lua` | | C | | | C | | | | | | | | | | | C | | | I | |
+| `falconfriday` | | I | I | I | C | | | I | | | | | | | | | | | | |
+| `mdecrevoisier-sigma` | I | I | | P | C | | | | | | | | | | | | | | | |
+| `mitre-alerts` | | C | | I | | | | | | | | | | | I | | | | | |
+| `ms365-defender-hunting-queries` | I | I | I | P | | | | | | | | | | | | | | | | |
+| `mthcht-sigma` | I | C | | | | | | | | | | | C | | P | | | | | |
+| `mthcht-yara` | I | | | | | | | | | | I | I | | | | | | | | |
+| `nebulock-coresigma` | | | | | | I | | P | | | P | | P | | | | | | P | |
+| `panther-analysis` | | | | | C | I | | | | | P | | | | | C | | | | |
+| `ridgeline-detection-engineering` | | | | | I | | | | | | P | I | C | | | | | | | |
+| `signature-base` | I | P | | | | | | | | | | | | | | | | | I | |
+| `slimkql-hunting-queries` | I | I | | | | | | | | | | | | | | | | | | |
+| `salo` | | | | | | | | | | | S | | | | | | | | | |
+| `sigmaforge` | A | | | | | | | | | | | | | | | | | | | P |
+| `yargen-go` | | | | | | | | | | | S | | | | I | | | C | | |
+| `chainsaw` | | | | | | A | P | P | | | | | | | | P | C | | | P |
+| `detect-it-easy` | | | | | C | | P | | | | | | | | | | | | | |
+| `go-yara` | | | | | | | | | P | | | | | | | P | | | | P |
+| `mac-apt` | | | | | | I | P | | | | | | | | | | C | | | |
+| `malcolm` | | | | | | | C | | | | | | | | | | C | | | P |
+| `yara-scanner` | | C | | | | | | | | | | | | | | | | | | C |
+| `attackrulemap` | A | | | I | | | | | | | S | | | I | P | | | | | |
+| `aws-guardduty-finding-types` | | | p | i | | | | | | | | | | i | | | | | i | |
+| `azure-defender-for-cloud-alerts` | | | | i | | | | | | | | | | i | i | | | | i | |
+| `exabeam-content-library-cim2` | | c | | i | | i | | | | | | | | | | | | | i | |
+| `hijacklibs` | | I | | | | | | | | | | | | I | | | | | | |
+| `oauthsentry` | | I | | | | | | | | | | | | I | P | | | | | C |
+| `neo23x0-auditd` | | | | | | | | I | | | | | | | | | | | C | |
+| `ad-advanced-threat-hunting` | | I | | I | | | | | | | | | | | | | | | | |
+| `awesome-docker-malware-analysis` | | | | | | | C | | | | | | | | | | | | I | |
+| `rulecheck-detections-digest` | | a | | | | | | | | | | | | | | | | i | i | |
+| `rulehound` | | i | | | | | | | | | | | | | | | | | i | |
+| `sans-egnyte-file` | | i | | | | | | | | | | | | | | | | | i | |
 
 ## 5. Not read
 
 A resource that was not read, or read in part, is kept out of the catalogue and listed here with what was not checked (P19). A described resource is known only from what others say of it, and every claim about it starts "Provisional"; an unclassified one is claimed to be nothing.
 
 | Resource | Read | How it was checked | Not checked |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | [krdmnbrk/AttackRuleMap (attackrulemap.com)](https://attackrulemap.com/) · [url 2](https://github.com/krdmnbrk/AttackRuleMap)<br>`attackrulemap` | `partial` | repository page read through WebFetch; the website was refused by the network policy and is known only from descriptions elsewhere (a searchable table pairing Atomic Red Team tests, by technique ID and GUID, with Sigma and Splunk rules) | attackrulemap.com itself not read; attack_rule_map.json schema not opened; rule ids for de-duplication not seen |
 | [elastic/protections-artifacts (ransomware/artifact.lua)](https://github.com/elastic/protections-artifacts/blob/main/ransomware/artifact.lua)<br>`elastic-ransomware-lua` | `partial` | page read through WebFetch | the page was truncated, so the rest of the file was not read directly; scoring constants and the alert threshold come from the page's own summary, not verbatim |
 | [ViperHawk/MITRE_Alerts](https://github.com/ViperHawk/MITRE_Alerts)<br>`mitre-alerts` | `partial` | page read through WebFetch | rule files not visible on the root listing; licence file missing; README claims unverified |
@@ -605,7 +605,7 @@ A resource that was not read, or read in part, is kept out of the catalogue and 
 A rule over records runs on a shape of source record only if the shape maps every field the rule names (P8); the shapes it cannot run on are reported as not run, with the reason (P19), and absence of a hit there is not evidence.
 
 | Rule | Method | Form | Origins | Detects | Runs on |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | ARTEX_Operator_Binary_Strings<br>`r-2c1fe5a4bcb50d13` | signature | yara | agentic-attack-detections ARTEX_Operator_Binary_Strings | T1588.002 | file contents |
 | ARTEX_Backdoored_Console_Binary<br>`r-559d5307dcce2dca` | signature | yara | agentic-attack-detections ARTEX_Backdoored_Console_Binary | T1588.002, T1195.002 | file contents |
 | TD ARTEX user agent ARTeX<br>`r-63f8b06da74ce5c7` | signature | suricata | agentic-attack-detections 3800003 | T1595.002 | network captures |

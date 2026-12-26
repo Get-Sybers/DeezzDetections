@@ -10,6 +10,18 @@ import (
 // doc is a Markdown document under construction.
 type doc struct{ strings.Builder }
 
+// row writes a row of a table; an empty cell is one space.
+func (d *doc) row(cells ...string) {
+	d.f("|")
+	for _, cell := range cells {
+		if cell != "" {
+			d.f(" %s", cell)
+		}
+		d.f(" |")
+	}
+	d.f("\n")
+}
+
 func (d *doc) f(format string, args ...any) { fmt.Fprintf(&d.Builder, format, args...) }
 
 // cell makes text safe inside a Markdown table cell: a pipe would end the cell,
@@ -124,7 +136,7 @@ func resourceCell(s *Source) string {
 
 func (c Catalogue) writeCategories(d *doc) {
 	d.f("## 1. The resources, by role\n\n")
-	d.f("| Role | What it is | Resources |\n|---|---|---|\n")
+	d.f("| Role | What it is | Resources |\n| --- | --- | --- |\n")
 	for _, r := range c.Vocab.Roles {
 		d.f("| `%s` | %s | %d |\n", r.Term, cell(r.Means), len(c.sourcesByRole(r.Term)))
 	}
@@ -136,7 +148,7 @@ func (c Catalogue) writeCategories(d *doc) {
 			d.f("None.\n\n")
 			continue
 		}
-		d.f("| Resource | Forms | Platforms | Licence | Ingest | Read |\n|---|---|---|---|---|---|\n")
+		d.f("| Resource | Forms | Platforms | Licence | Ingest | Read |\n| --- | --- | --- | --- | --- | --- |\n")
 		for _, s := range members {
 			d.f("| %s | %s | %s | %s | `%s` | `%s` |\n", resourceCell(s),
 				cell(strings.Join(s.Forms, ", ")), cell(strings.Join(s.Platforms, ", ")),
@@ -163,7 +175,7 @@ func (c Catalogue) writeInventories(d *doc) {
 	d.f("The sums the open decisions in PRINCIPLES.md turn on, computed from the register.\n\n")
 
 	d.f("### Forms (P5: the n in n + m)\n\n")
-	d.f("| Form | Kind | Runs over | Resources |\n|---|---|---|---|\n")
+	d.f("| Form | Kind | Runs over | Resources |\n| --- | --- | --- | --- |\n")
 	forms := c.keysByTerm(func(s *Source) []string { return s.Forms })
 	overCount := map[string]int{}
 	for _, t := range c.Vocab.Forms {
@@ -179,7 +191,7 @@ func (c Catalogue) writeInventories(d *doc) {
 		overCount["records"], overCount["bytes"], overCount["packets"])
 
 	d.f("### Platforms and artefacts (P4, P6, P7)\n\n")
-	d.f("| Platform | Resources | | Artefact | Resources |\n|---|---|---|---|---|\n")
+	d.f("| Platform | Resources | | Artefact | Resources |\n| --- | --- | --- | --- | --- |\n")
 	plat := c.keysByTerm(func(s *Source) []string { return s.Platforms })
 	art := c.keysByTerm(func(s *Source) []string { return s.Artefacts })
 	for i := range max(len(c.Vocab.Platforms), len(c.Vocab.Artefacts)) {
@@ -192,11 +204,11 @@ func (c Catalogue) writeInventories(d *doc) {
 			t := c.Vocab.Artefacts[i].Term
 			at, an = "`"+t+"`", fmt.Sprint(len(art[t]))
 		}
-		d.f("| %s | %s | | %s | %s |\n", pt, pn, at, an)
+		d.row(pt, pn, "", at, an)
 	}
 
 	d.f("\n### Licence classes and what may be done with a resource (P2)\n\n")
-	d.f("| Licence class | Candidate | Fetch only | Reference | None | Blocked |\n|---|---|---|---|---|---|\n")
+	d.f("| Licence class | Candidate | Fetch only | Reference | None | Blocked |\n| --- | --- | --- | --- | --- | --- |\n")
 	for _, l := range c.Vocab.Licences {
 		n := map[string]int{}
 		for i := range c.Sources {
@@ -267,7 +279,7 @@ func (c Catalogue) writePrinciples(d *doc) {
 		if len(rows) == 0 {
 			continue
 		}
-		d.f("| Relation | Resource | Why |\n|---|---|---|\n")
+		d.f("| Relation | Resource | Why |\n| --- | --- | --- |\n")
 		for _, r := range rows {
 			d.f("| %s | %s | %s |\n", r.Relation, resourceName(r.source), cell(r.Why))
 		}
@@ -287,10 +299,10 @@ func (c Catalogue) writeMatrix(d *doc) {
 	}
 	d.f("%s; lower case marks a provisional claim about a resource whose page was not read. %s\n\n", strings.Join(legend, ", "), c.coverageSentence())
 	d.f("| Resource |")
-	sep := "|---|"
+	sep := "| --- |"
 	for i := range c.Ledger {
 		d.f(" %s |", c.Ledger[i].ID)
-		sep += "---|"
+		sep += " --- |"
 	}
 	d.f("\n%s\n", sep)
 	all := slices.Clone(c.Sources)
@@ -303,11 +315,11 @@ func (c Catalogue) writeMatrix(d *doc) {
 	})
 	for i := range all {
 		s := &all[i]
-		d.f("| `%s` |", s.Key)
+		cells := []string{"`" + s.Key + "`"}
 		for j := range c.Ledger {
-			d.f(" %s |", matrixMark(s, c.Ledger[j].ID))
+			cells = append(cells, matrixMark(s, c.Ledger[j].ID))
 		}
-		d.f("\n")
+		d.row(cells...)
 	}
 	d.f("\n")
 }
@@ -370,7 +382,7 @@ func (c Catalogue) writeNotRead(d *doc) {
 		d.f("None.\n")
 		return
 	}
-	d.f("| Resource | Read | How it was checked | Not checked |\n|---|---|---|---|\n")
+	d.f("| Resource | Read | How it was checked | Not checked |\n| --- | --- | --- | --- |\n")
 	for _, s := range rows {
 		d.f("| %s | `%s` | %s | %s |\n", resourceCell(s), s.Checked.State, cell(s.Checked.By), cell(strings.Join(s.Checked.Gaps, "; ")))
 	}
@@ -380,7 +392,7 @@ func (c Catalogue) writeRules(d *doc) {
 	if len(c.Rules) == 0 {
 		return
 	}
-	d.f("\n## 6. Rules\n\nA rule over records runs on a shape of source record only if the shape maps every field the rule names (P8); the shapes it cannot run on are reported as not run, with the reason (P19), and absence of a hit there is not evidence.\n\n| Rule | Method | Form | Origins | Detects | Runs on |\n|---|---|---|---|---|---|\n")
+	d.f("\n## 6. Rules\n\nA rule over records runs on a shape of source record only if the shape maps every field the rule names (P8); the shapes it cannot run on are reported as not run, with the reason (P19), and absence of a hit there is not evidence.\n\n| Rule | Method | Form | Origins | Detects | Runs on |\n| --- | --- | --- | --- | --- | --- |\n")
 	rules := slices.Clone(c.Rules)
 	slices.SortFunc(rules, func(a, b Rule) int { return cmp.Compare(a.Key, b.Key) })
 	for i := range rules {

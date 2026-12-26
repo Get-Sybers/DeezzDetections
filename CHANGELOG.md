@@ -7,6 +7,27 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-26
+
+goyara is released beside it as v0.1.2. Neither the scanner's results nor its contract change.
+
+### Changed
+
+- goyara v0.1.2 reads archives with gomount v0.6.1 (was v0.6.0) and gopinfo v0.7.1 (v0.5.1).
+- **CI calls BalrogsGate's lint and docs tiers.** They hold every file to the shared rules: YAML,
+  shell, workflows, Markdown, links, spelling, secrets over the whole history. The Go jobs stay here,
+  because goyara builds against libyara. A pin of BalrogsGate that falls behind its latest release
+  fails.
+- **The linters, Go and the modules stay current by themselves.** `.github/workflows/update.yml` raises
+  the hooks and the `go` directives every week, and Dependabot looks at goyara's module too.
+- The tables of `docs/resources.md` are written in one style by their generator.
+
+### Fixed
+
+- A row of the table of common variables in `docs/signatures-entry.md` lost the names of the log
+  levels when it was shown: the `|` between them was not escaped.
+- A goyara release is built without the cache of an earlier run.
+
 ## [0.6.0] - 2026-12-26
 
 The first release of the root module. `signatures-entry` continues the version
@@ -14,6 +35,7 @@ numbers it had in GoDFIR-toolz, where the published image carries 0.5.0. goyara 
 released beside it as v0.1.1.
 
 ### Added
+
 - **Releases of the root module.** A version section here, once CI has passed on
   `main`, is tagged and released by BalrogsGate's release workflow. The
   `get-sybers/signatures` image installs `signatures-entry` and goyara from these
@@ -91,6 +113,7 @@ released beside it as v0.1.1.
   installed for goyara, and both modules are gated.
 
 ### Changed
+
 - **The hayabusa lane asks for the rules that need file or registry auditing**
   (`--enable-sacl-rules`). Hayabusa 4.6 leaves them out by itself, and whether a host
   had auditing is in its evidence.
@@ -108,6 +131,7 @@ released beside it as v0.1.1.
   it from a local checkout.
 
 ### Fixed
+
 - **The disk image scan kept no hit when one file could not be read.** gomount ends
   with exit 2 then, and the lane took any exit but 0 for a failed item: on a freshly
   made NTFS image that was every scan. It is a warning now, as goyara's exit 2 is.
@@ -119,5 +143,6 @@ released beside it as v0.1.1.
     reader already reports as `TypeReg`.
 
 ### Removed
+
 - The image's `Dockerfile` and its contract test with fixtures. GoDFIR-toolz
   builds and tests the image, as it does for godaemonhunter.

@@ -5,14 +5,14 @@ emits — and scans each file's bytes with a compiled YARA ruleset, writing one
 JSON record per rule hit. It does no disk or NTFS parsing itself; `gomount`
 walks the image and streams the files, goyara scans them:
 
-```
+```text
 gomount stream evidence.E01 | goyara --rules detectraptor.yar
 ```
 
 Given files instead, goyara scans each one where it lies, and the members of
 the archives among them:
 
-```
+```text
 goyara --rules detectraptor.yar -- download.rar book.epub
 ```
 
@@ -31,9 +31,10 @@ goyara --rules detectraptor.yar -- download.rar book.epub
   encrypted member, a truncated or corrupt archive, an unsupported method, or a
   limit reached. Each is one record:
 
-  ```
+  ```text
   {"tool":"goyara","kind":"uninspected","source":"file","target":<file or file!member>,"format":<archive format>,"outcome":"encrypted|truncated|corrupt|unsupported|limit","detail":...}
   ```
+
 - `--max-members`, `--max-unpacked` and `--max-depth` bound the work one archive
   can cause (gomount's defaults: 500,000 members, 32 GiB, 5 levels).
 - The summary on stderr adds `members_scanned`, `members_capped` (members longer
@@ -47,7 +48,7 @@ goyara --rules detectraptor.yar -- download.rar book.epub
 
 Each hit is one JSON object:
 
-```
+```text
 {"tool":"yara","source":"disk","rule":<name>,"namespace":<ns>,"target":<file path>,"tags":[...],"strings":[{"name":...,"offset":...,"data":...}]}
 ```
 
