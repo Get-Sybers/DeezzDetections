@@ -7,6 +7,12 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+### Changed
+
+- goyara v0.1.3 reads archives with gomount v0.7.1 (was v0.6.1) and gopinfo v0.8.1 (v0.7.1). It is
+  released by its own tag; the scanner stays v0.6.2.
+- CI calls BalrogsGate v0.8.0 (was v0.5.0).
+
 ## [0.6.2] - 2026-12-26
 
 The first fuzz tests found files that could escape the scan, or forge a hit, by their name
