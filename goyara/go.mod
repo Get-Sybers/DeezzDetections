@@ -3,12 +3,12 @@ module github.com/Get-Sybers/DeezzDetections/goyara
 go 1.27.5
 
 require (
-	github.com/Get-Sybers/gomount v0.6.1
+	github.com/Get-Sybers/gomount v0.7.1
 	github.com/hillu/go-yara/v4 v4.3.4
 )
 
 require (
-	github.com/Get-Sybers/gopinfo v0.7.1 // indirect
+	github.com/Get-Sybers/gopinfo v0.8.1 // indirect
 	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/bodgit/plumbing v1.3.0 // indirect
 	github.com/bodgit/sevenzip v1.6.5 // indirect
