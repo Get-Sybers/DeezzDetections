@@ -125,7 +125,6 @@ layered:
   them as `LICENSE.SigmaHQ`; each converted rule keeps its title, id, author
   and references.
 
-
 ## libyara and go-yara — linked by `goyara`
 
 `goyara` links [VirusTotal/yara](https://github.com/VirusTotal/yara)

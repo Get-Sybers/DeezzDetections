@@ -1,3 +1,4 @@
+---
 name: Release goyara
 
 # A goyara release, started by pushing a tag goyara/vX.Y.Z on main. The tag is
@@ -11,7 +12,8 @@ name: Release goyara
 
 on:
   push:
-    tags: ["goyara/v*"]
+    tags:
+      - goyara/v*
 
 permissions:
   contents: read
@@ -44,7 +46,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: goyara/go.mod
-          cache-dependency-path: goyara/go.sum
+          # A release is built from nothing an earlier run left behind.
+          cache: false
 
       - name: libyara for goyara (cgo)
         run: |
@@ -70,7 +73,10 @@ jobs:
           cd "$RUNNER_TEMP"
           sha256sum detectraptor.yar > detectraptor.yar.sha256
           cat detectraptor.yar.sha256
+          notes="goyara ${TAG#goyara/}: pin the module github.com/Get-Sybers/DeezzDetections/goyara@${TAG#goyara/}."
+          notes+=" detectraptor.yar is the ruleset of the repository's YARA import at this tag;"
+          notes+=" its sha256 is in detectraptor.yar.sha256."
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "goyara ${TAG#goyara/}" \
-            --notes "goyara ${TAG#goyara/}: pin the module github.com/Get-Sybers/DeezzDetections/goyara@${TAG#goyara/}. detectraptor.yar is the ruleset of the repository's YARA import at this tag; its sha256 is in detectraptor.yar.sha256." \
+            --notes "$notes" \
             detectraptor.yar detectraptor.yar.sha256

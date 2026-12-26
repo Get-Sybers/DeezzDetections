@@ -4,7 +4,7 @@ Tuning is its own fact, never written over a rule's logic (P12). One JSON file
 per fact, defined by `Tuning` in [`rules.go`](../rules.go):
 
 | Field | What it is |
-|---|---|
+| --- | --- |
 | `rule` | the key of the rule it applies to, which must exist |
 | `kind` | `exclusion` or `threshold` |
 | `value` | the exclusion or the threshold |

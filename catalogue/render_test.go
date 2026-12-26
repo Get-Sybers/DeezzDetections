@@ -118,8 +118,8 @@ func TestMarkdownOfAFixture(t *testing.T) {
 		"`a.txt` holds 3 URLs (2 distinct)",
 		"**2 resources**",
 		"#### P1. One: begun",
-		"| `alpha` | I |  |",
-		"| `beta` |  | P |",
+		"| `alpha` | I | |",
+		"| `beta` | | P |",
 		"## 5. Not read",
 	} {
 		if !strings.Contains(md, want) {

@@ -11,7 +11,7 @@ The result, read as a document: [docs/resources.md](../docs/resources.md). It is
 generated from this folder, and a test fails when the two differ.
 
 | File | What it holds | Principles it serves |
-|---|---|---|
+| --- | --- | --- |
 | [`vocab.json`](vocab.json) | The closed vocabularies: role, form, platform, artefact, licence class, ingest posture, relation, read state, principle status, and for the rule record detection method, trace, enrichment field and source, and tuning kind. Each role and licence class lists the ingest postures it allows | P4 |
 | [`sources.json`](sources.json) | The register: one entry per resource, with a stored key, every URL that reaches it, its licence as read, how it may be used, how its facts were checked, and its assignments to principles | P1, P2, P3, P4, P19 |
 | [`principles.json`](principles.json) | The ledger: for each principle its status (stated, begun, held), what exists for it now and what comes next | all twenty |

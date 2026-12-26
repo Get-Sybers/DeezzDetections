@@ -58,8 +58,8 @@ conform: ## the gate (go-standards.md §12): gofmt, vet, build, test, tidy, tags
 structlint: ## the structural lint and the must-have files (go-standards.md §1–§3, §6, §7, §11, §13)
 	@scripts/structlint.sh
 
-lint: ## golangci-lint with .golangci.yml — install the version .github/workflows/ci.yml pins
-	@command -v golangci-lint >/dev/null 2>&1 || { echo "golangci-lint is not installed: see https://golangci-lint.run/docs/welcome/install/ (CI pins $$(sed -n 's/^ *GOLANGCI_LINT_VERSION: *//p' .github/workflows/ci.yml))"; exit 1; }
+lint: ## golangci-lint with .golangci.yml — install the version .github/.pre-commit-config.yaml pins
+	@command -v golangci-lint >/dev/null 2>&1 || { echo "golangci-lint is not installed: see https://golangci-lint.run/docs/welcome/install/ (CI pins $$(sed -n '/golangci\/golangci-lint$$/{n;s/^ *rev: *//p;}' .github/.pre-commit-config.yaml))"; exit 1; }
 	golangci-lint config verify
 	@for m in $(MODULES); do (cd $$m && golangci-lint run --config "$(CURDIR)/.golangci.yml" ./...) || exit 1; done
 

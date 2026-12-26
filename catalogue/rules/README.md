@@ -12,7 +12,7 @@ changed. Its **normal form**, in its record, is what the scanner will read: one
 shape for each kind of thing a rule runs over.
 
 | Runs over | Methods | Normal form |
-|---|---|---|
+| --- | --- | --- |
 | `records` | Sigma (later Kusto, SPL) | a match tree of `all`, `any`, `not` and tests of named fields |
 | `bytes` | YARA | text strings, and a condition over them and the file's size |
 | `packets` | Suricata | a header and the matching options, in order |
@@ -23,7 +23,7 @@ One JSON file per rule, any file name (the key is inside, not in the name).
 `Rule` in [`../rules.go`](../rules.go) defines it and `go test ./catalogue` checks it.
 
 | Part | What it is | Principle |
-|---|---|---|
+| --- | --- | --- |
 | `key` | stable, made once from the source and the id the source gave the rule, then stored | P3 |
 | `method`, `form` | how it detects (`signature` today) and in what rule form | P4, P5 |
 | `origins` | every source it arrived from: source key, upstream id, path, version (the commit), retrieval date, author, licence | P1, P2 |

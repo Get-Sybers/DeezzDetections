@@ -1,0 +1,25 @@
+# gitleaks — https://github.com/gitleaks/gitleaks
+# The default ruleset is extended, never replaced. Add allowlists sparingly and
+# explain each one. Fingerprints of known false positives go in .gitleaksignore.
+title = "get-sybers secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixtures and golden files are committed, real, and reviewed"
+paths = [
+  '''(^|/)testdata/''',
+  '''(^|/)tests/(unit|integration)/.*\.(json|yml|yaml)$''',
+  '''(^|/)extensions/molecule/.*/files/''',
+]
+
+[[allowlists]]
+description = "The catalogue's own keys and the hashes of the rules it holds"
+paths = ['''^catalogue/(rules/r-[0-9a-f]+|sources)\.json$''']
+
+[[allowlists]]
+description = "Documented placeholder values"
+regexes = [
+  '''(?i)(changeme|placeholder|example|dummy|redacted)''',
+]
