@@ -52,6 +52,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -213,15 +214,46 @@ type yaraString struct {
 // discoverYara: every immediate child of the input root is one scan target.
 func discoverYara(cfg *batchConfig) ([]string, error) { return children(cfg.InputDir) }
 
+// brokenNames returns the paths of the files that yara scans for item and that
+// hold a line break, sorted. yara follows an item that is a link, and no link
+// below it.
+func brokenNames(item string) []string {
+	if st, err := os.Stat(item); err == nil && st.IsDir() {
+		item += string(filepath.Separator)
+	}
+	var out []string
+	_ = filepath.WalkDir(item, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.Contains(p, "\n") {
+			out = append(out, p)
+		}
+		return nil
+	})
+	sort.Strings(out)
+	return out
+}
+
 // parseYaraOutput turns `yara -s` text into match records: a hit line is
 // `<rule> [tag,…] <target>` (tags optional), followed by `0x<offset>:$<name>:
-// <data>` string lines.
-func parseYaraOutput(r io.Reader, base string) []yaraMatch {
+// <data>` string lines. yara prints the target as it is. Where it is one of the
+// broken names, the lines it goes on in belong to it: read as hits, they would
+// be hits on files of its choice.
+func parseYaraOutput(r io.Reader, base string, broken []string) []yaraMatch {
 	var out []yaraMatch
 	sc := bufio.NewScanner(r)
-	sc.Buffer(make([]byte, 1024*1024), 64*1024*1024)
-	for sc.Scan() {
-		line := sc.Text()
+	sc.Buffer(make([]byte, 64*1024), 64*1024*1024)
+	sc.Split(splitLines)
+	var ahead []string // the lines read and not yet taken
+	peek := func(i int) (string, bool) {
+		for len(ahead) <= i && sc.Scan() {
+			ahead = append(ahead, sc.Text())
+		}
+		if len(ahead) <= i {
+			return "", false
+		}
+		return ahead[i], true
+	}
+	for line, ok := peek(0); ok; line, ok = peek(0) {
+		ahead = ahead[1:]
 		if strings.HasPrefix(line, "0x") && len(out) > 0 {
 			parts := strings.SplitN(line, ":", 3)
 			if len(parts) == 3 {
@@ -240,12 +272,24 @@ func parseYaraOutput(r io.Reader, base string) []yaraMatch {
 				if end > 1 {
 					tags = strings.Split(rest[1:end], ",")
 				}
-				rest = strings.TrimSpace(rest[end+1:])
+				rest = strings.TrimPrefix(rest[end+1:], " ")
 			}
 		}
+		taken := 0
+		for i, name := 0, rest; goesOn(broken, name); i++ {
+			next, ok := peek(i)
+			if !ok {
+				break
+			}
+			name += "\n" + next
+			if _, whole := slices.BinarySearch(broken, name); whole {
+				rest, taken = name, i+1
+			}
+		}
+		ahead = ahead[taken:]
 		target := rest
 		if base != "" {
-			if rel, err := filepath.Rel(base, rest); err == nil && !strings.HasPrefix(rel, "..") {
+			if rel, err := filepath.Rel(base, rest); err == nil && filepath.IsLocal(rel) {
 				target = rel
 			}
 		}
@@ -257,6 +301,24 @@ func parseYaraOutput(r io.Reader, base string) []yaraMatch {
 	return out
 }
 
+// goesOn reports whether one of the sorted names is start and a further line.
+func goesOn(names []string, start string) bool {
+	at, _ := slices.BinarySearch(names, start+"\n")
+	return at < len(names) && strings.HasPrefix(names[at], start+"\n")
+}
+
+// splitLines is bufio.ScanLines without its cut of a carriage return, which can
+// be the last character of a file's name.
+func splitLines(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	if i := bytes.IndexByte(data, '\n'); i >= 0 {
+		return i + 1, data[:i], nil
+	}
+	if atEOF && len(data) > 0 {
+		return len(data), data, nil
+	}
+	return 0, nil, nil
+}
+
 // processYara scans one item recursively with the rules and writes one record
 // per hit. yara's exit 0 covers match and no-match alike; anything else is a
 // scan failure.
@@ -264,6 +326,7 @@ func processYara(cfg *batchConfig, item, _ string, w io.Writer) (int, error) {
 	args := []string{"-w", "-s", "-N", "-r"}
 	args = append(args, strings.Fields(cfg.env("ARGS", ""))...)
 	args = append(args, cfg.env("RULES", defaultYaraRules), item)
+	broken := brokenNames(item)
 	cfg.logf(logDebug, "exec %s %s", yaraBinary, strings.Join(args, " "))
 	cmd := exec.Command(yaraBinary, args...)
 	cmd.Stderr = os.Stderr
@@ -274,7 +337,7 @@ func processYara(cfg *batchConfig, item, _ string, w io.Writer) (int, error) {
 	if err := cmd.Start(); err != nil {
 		return 0, err
 	}
-	matches := parseYaraOutput(stdout, cfg.InputDir)
+	matches := parseYaraOutput(stdout, cfg.InputDir, broken)
 	if err := cmd.Wait(); err != nil {
 		return 0, fmt.Errorf("yara: %w", err)
 	}
@@ -724,16 +787,22 @@ func zircoliteRun(cfg *batchConfig, args []string, tag string, fields map[string
 		return 0, nil // no detection: Zircolite may leave no file
 	}
 	defer f.Close()
+	return copyDetections(f, fields, enc)
+}
+
+// copyDetections copies the rows of a Zircolite timeline into enc with fields
+// set on each, and returns how many it copied.
+func copyDetections(timeline io.Reader, fields map[string]any, enc *json.Encoder) (int, error) {
 	n := 0
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1024*1024), 64*1024*1024)
+	sc := bufio.NewScanner(timeline)
+	sc.Buffer(make([]byte, 64*1024), 64*1024*1024)
 	for sc.Scan() {
 		line := strings.TrimSpace(sc.Text())
 		if line == "" {
 			continue
 		}
-		var row map[string]any
-		if err := json.Unmarshal([]byte(line), &row); err != nil {
+		row, err := readRow(line)
+		if err != nil {
 			return n, fmt.Errorf("zircolite timeline: %w", err)
 		}
 		for k, v := range fields {
@@ -745,6 +814,21 @@ func zircoliteRun(cfg *batchConfig, args []string, tag string, fields map[string
 		n++
 	}
 	return n, sc.Err()
+}
+
+// readRow reads one JSON object with its numbers as they are written: an
+// event's may be larger than a float64 holds exactly.
+func readRow(line string) (map[string]any, error) {
+	dec := json.NewDecoder(strings.NewReader(line))
+	dec.UseNumber()
+	var row map[string]any
+	if err := dec.Decode(&row); err != nil {
+		return nil, err
+	}
+	if _, err := dec.Token(); row == nil || !errors.Is(err, io.EOF) {
+		return nil, fmt.Errorf("a line that is not one JSON object")
+	}
+	return row, nil
 }
 
 // ---- zircolite records mode (Sigma over the Go parsers' records) -------------------------

@@ -21,7 +21,7 @@ type zipEntry struct {
 }
 
 // makeZip builds a ZIP of entries, in order.
-func makeZip(t *testing.T, entries ...zipEntry) []byte {
+func makeZip(t testing.TB, entries ...zipEntry) []byte {
 	t.Helper()
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)

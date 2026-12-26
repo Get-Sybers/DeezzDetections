@@ -109,6 +109,7 @@ func TestBatchItemName(t *testing.T) {
 		"/in/C:/Windows/x.evtx": "C__Windows_x.evtx",
 		"/in/with space.pf":     "with_space.pf",
 		"/in/top.lnk":           "top.lnk",
+		"/in/..d/top.lnk":       "..d_top.lnk",
 	}
 	for item, want := range cases {
 		if got := batchItemName("/in", item); got != want {
@@ -272,6 +273,16 @@ func TestBatchItemNamesDropTheToolsExtensions(t *testing.T) {
 	names = tool.batchItemNames("/in", []string{"/in/cap.pcap", "/in/cap.pcapng"})
 	if names["/in/cap.pcap"] != "cap.pcap" || names["/in/cap.pcapng"] != "cap.pcapng" {
 		t.Errorf("colliding captures not kept apart: %v", names)
+	}
+	// so do two whose names fold to one, and one called what the first becomes
+	became := tool.batchItemNames("/in", []string{"/in/a b", "/in/a_b"})["/in/a b"]
+	names = tool.batchItemNames("/in", []string{"/in/a b", "/in/a_b", "/in/" + became})
+	if a, b, c := names["/in/a b"], names["/in/a_b"], names["/in/"+became]; a == b || b == c || a == c {
+		t.Errorf("items share a folder: %v", names)
+	}
+	// what is left of a name without its extension must be a name
+	if got := tool.batchItemNames("/in", []string{"/in/...pcap"})["/in/...pcap"]; got != "...pcap" {
+		t.Errorf("a capture called ...pcap gets the folder %q", got)
 	}
 	yara := batchTool{name: "signatures", subtool: "yara"}
 	if got := yara.batchItemNames("/in", []string{"/in/f.pcap"})["/in/f.pcap"]; got != "f.pcap" {

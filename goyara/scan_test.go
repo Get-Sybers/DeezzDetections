@@ -14,7 +14,7 @@ const marker = "GOYARA_HIT_MARKER"
 // marker.yar — and returns the top path. Compiling from the top file proves the
 // same include resolution the baked DetectRaptor set relies on (one .yar
 // including many).
-func writeRuleset(t *testing.T) string {
+func writeRuleset(t testing.TB) string {
 	t.Helper()
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "marker.yar"),

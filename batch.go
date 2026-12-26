@@ -21,7 +21,9 @@
 package main
 
 import (
+	"crypto/sha256"
 	_ "embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -32,6 +34,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 )
 
 // contractYML is the checked-in contract, embedded so `--print-contract` makes
@@ -251,7 +254,7 @@ func ensureWritableDir(dir string) error {
 // truncated and suffixed with a short hash so it stays unique.
 func batchItemName(root, item string) string {
 	rel, err := filepath.Rel(root, item)
-	if err != nil || rel == "." || rel == "" || strings.HasPrefix(rel, "..") {
+	if err != nil || rel == "." || !filepath.IsLocal(rel) {
 		rel = filepath.Base(item)
 	}
 	rel = filepath.ToSlash(rel)
@@ -267,38 +270,72 @@ func batchItemName(root, item string) string {
 	if name == "" || name == "." || name == ".." {
 		name = "item"
 	}
-	const maxName = 200
-	if len(name) > maxName {
+	if len(name) > maxItemName {
 		h := fnv.New32a()
 		h.Write([]byte(name))
-		name = fmt.Sprintf("%s-%08x", name[:maxName-9], h.Sum32())
+		name = suffixItemName(name, fmt.Sprintf("%08x", h.Sum32()))
 	}
 	return name
 }
 
+// maxItemName bounds an output folder's name, in bytes.
+const maxItemName = 200
+
+// suffixItemName appends "-" and suffix to name, cut before a character so
+// that both fit in maxItemName.
+func suffixItemName(name, suffix string) string {
+	end := maxItemName - 1 - len(suffix)
+	if len(name) <= end {
+		return name + "-" + suffix
+	}
+	for end > 0 && !utf8.RuneStart(name[end]) {
+		end--
+	}
+	return name[:end] + "-" + suffix
+}
+
 // batchItemNames maps every item to its output folder name, dropping the
 // tool's dropExts. Two items that differ only by such an extension
-// (cap.pcap and cap.pcapng) would collide, so those keep their full name —
+// (cap.pcap and cap.pcapng) would collide, so those keep their full name, and
+// two whose full names fold to one (a b and a_b) take a hash of their path —
 // never a silent skip of the second one as "already done".
 func (t batchTool) batchItemNames(root string, items []string) map[string]string {
 	names := make(map[string]string, len(items))
-	owners := make(map[string][]string, len(items))
 	for _, item := range items {
 		name := batchItemName(root, item)
 		if ext := filepath.Ext(name); t.dropExts[strings.ToLower(ext)] {
-			name = strings.TrimSuffix(name, ext)
+			if stem := strings.TrimSuffix(name, ext); stem != "" && stem != "." && stem != ".." {
+				name = stem
+			}
 		}
 		names[item] = name
-		owners[name] = append(owners[name], item)
 	}
-	for _, its := range owners {
-		if len(its) > 1 {
-			for _, item := range its {
-				names[item] = batchItemName(root, item)
-			}
+	for _, item := range namesakes(names) {
+		names[item] = batchItemName(root, item)
+	}
+	// again until none meet: an item can be called what another becomes
+	for left := namesakes(names); len(left) > 0; left = namesakes(names) {
+		for _, item := range left {
+			sum := sha256.Sum256([]byte(strings.TrimPrefix(item, root)))
+			names[item] = suffixItemName(names[item], hex.EncodeToString(sum[:16]))
 		}
 	}
 	return names
+}
+
+// namesakes returns the items whose name another item has as well.
+func namesakes(names map[string]string) []string {
+	owners := make(map[string][]string, len(names))
+	for item, name := range names {
+		owners[name] = append(owners[name], item)
+	}
+	var out []string
+	for _, items := range owners {
+		if len(items) > 1 {
+			out = append(out, items...)
+		}
+	}
+	return out
 }
 
 // runBatch is the batch-mode main loop. getenv and stdout are injected so the

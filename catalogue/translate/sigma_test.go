@@ -9,7 +9,7 @@ import (
 	"github.com/Get-Sybers/DeezzDetections/catalogue"
 )
 
-func fieldSet(t *testing.T) []catalogue.Field {
+func fieldSet(t testing.TB) []catalogue.Field {
 	t.Helper()
 	c, err := catalogue.Embedded()
 	if err != nil {
@@ -159,6 +159,8 @@ func TestSigmaRefusals(t *testing.T) {
 		{"an anchor", sigmaRule("    a:\n        CommandLine|contains: &x 'a'\n    condition: a"), "a YAML anchor or alias"},
 		{"a key twice", sigmaRule("    a:\n        CommandLine|contains: 'a'\n        CommandLine|contains: 'b'\n    condition: a"), "twice in one mapping"},
 		{"no condition", sigmaRule("    a:\n        CommandLine|contains: 'a'"), "no condition"},
+		{"parentheses that would fill the stack", sigmaRule("    a:\n        CommandLine|contains: 'a'\n    condition: " + strings.Repeat("(", 300_000) + "a"), "parentheses more than 100 deep"},
+		{"a large selection named again and again", sigmaRule("    a:\n        CommandLine|contains: ['a'" + strings.Repeat(",'a'", 1000) + "]\n    condition: a" + strings.Repeat(" or a", 1000)), "more than 100000 tests"},
 	}
 	fields := fieldSet(t)
 	for _, tc := range tests {

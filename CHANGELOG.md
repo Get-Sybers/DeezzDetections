@@ -7,6 +7,47 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-26
+
+The first fuzz tests found files that could escape the scan, or forge a hit, by their name
+alone. **Scan again what holds names that you do not trust.** goyara has new tests and no
+new release.
+
+### Added
+
+- **The practices of the [OpenSSF](https://openssf.org/).** Its Scorecard runs every
+  week and shows what it finds under *Security, Code scanning*. `SECURITY.md` says by
+  when a report is answered, and GitHub's form for a private report is switched on. The
+  scan reads a clone, because GitHub's archive of this repository leaves out `.github/`.
+- **Fuzz tests for what reads input from outside**: the translators of Sigma, YARA and Suricata rules,
+  the catalogue's checks of a rule, yara's output, Zircolite's timeline and the names of the output
+  folders in `signatures-entry`, and both ways goyara scans. Each says what holds for every input.
+  Writing and running them showed what is fixed below.
+
+### Fixed
+
+- **A file could escape the scan by its name.** `signatures-entry` took an input for done, and never
+  examined it, when its output folder had the name of another's, as those of `a b` and `a_b` had. Each
+  input now has a folder of its own: where two names meet, a hash of the path is added.
+- **A file could forge YARA hits by its name.** `signatures-entry yara` read the second line of a name
+  with a line break in it as a hit of its own, with the rule and the file it names. Such a name is read
+  whole now.
+- A capture called `.pcap` had its output written into the output root itself, and one called `...pcap`
+  into the folder above it.
+- An output folder whose long name was cut inside a character had another name in the summary line.
+- `signatures-entry zircolite` ended with a panic at a timeline line that is `null`, and wrote a number
+  that a 64-bit float cannot hold, such as a very large record id, rounded.
+- `signatures-entry yara` named another file than the one hit when the name ends in a carriage return,
+  and gave the whole path for a file in a folder called `..x`. Where tags are printed (`-g`), it lost
+  the spaces at the end of a name.
+- `ingest` crashed at a Sigma or YARA rule of 600 kB of parentheses, and a Sigma rule of 16 kB that names
+  a large selection again and again took 3 GB of memory. Such rules are refused.
+- `ingest` turned YARA rules with `not not`, with a count such as `01 of them` or with a tab in a string
+  away as a bug of the translator. YARA accepts them, and they are translated.
+- `ingest` did not find a Suricata rule by its sid when its message, or another option, held text such as
+  `sid:1;`.
+- A rule title with a backslash before a pipe broke its row in `docs/resources.md`.
+
 ## [0.6.1] - 2026-12-26
 
 goyara is released beside it as v0.1.2. Neither the scanner's results nor its contract change.
