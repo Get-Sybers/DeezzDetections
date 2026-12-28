@@ -7,6 +7,13 @@ is `0`, anything may change without notice.
 
 ## [Unreleased]
 
+### Security
+
+- `sigma_records.requirements.txt` holds every package of the converter with its checksums, those that come
+  along included. It is compiled from `sigma_records.requirements.in`.
+- CI and `make vuln` run the version of govulncheck that the `Makefile` pins, and no longer whichever is
+  the newest.
+
 ### Changed
 
 - goyara v0.1.3 reads archives with gomount v0.7.1 (was v0.6.1) and gopinfo v0.8.1 (v0.7.1). It is
