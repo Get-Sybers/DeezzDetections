@@ -125,13 +125,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends libyara-dev pkg-config
 
-      # At @latest on purpose: a vulnerability checker's value is the freshness
-      # of its database.
+      # The Makefile pins the tool. Its database is the one of the day.
       - name: Known vulnerabilities
-        working-directory: ${{ matrix.module }}
-        run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
-          govulncheck ./...
+        env:
+          MODULES: ${{ matrix.module }}
+        run: make vuln
 
   verdict:
     if: ${{ always() }}

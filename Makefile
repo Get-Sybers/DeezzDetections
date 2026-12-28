@@ -63,8 +63,10 @@ lint: ## golangci-lint with .golangci.yml — install the version .github/.pre-c
 	golangci-lint config verify
 	@for m in $(MODULES); do (cd $$m && golangci-lint run --config "$(CURDIR)/.golangci.yml" ./...) || exit 1; done
 
+# The database is loaded anew on every run, whatever the version of the tool.
+GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.11.0
 vuln: ## govulncheck against the current database (build-and-test.md §3.2, §8)
-	@for m in $(MODULES); do (cd $$m && $(GO) run golang.org/x/vuln/cmd/govulncheck@latest ./...) || exit 1; done
+	@for m in $(MODULES); do (cd $$m && $(GO) run $(GOVULNCHECK) ./...) || exit 1; done
 
 upgrade: ## raise the go directive and every dependency to the highest allowed, then conform (go-standards.md §12)
 	@scripts/go-upgrade.sh $(MODULES)

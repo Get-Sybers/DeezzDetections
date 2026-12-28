@@ -36,7 +36,10 @@ jobs:
         for module in . goyara; do
           (cd "$module" && go get go@latest toolchain@none && go mod tidy)
         done
+        version="$(go list -m -f '{{.Version}}' golang.org/x/vuln@latest)"
+        sed -i -E "s|(govulncheck@)v[0-9.]+|\1$version|" Makefile
       files: |
+        Makefile
         go.mod
         go.sum
         goyara/go.mod
