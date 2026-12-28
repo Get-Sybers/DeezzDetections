@@ -233,7 +233,7 @@ assert_pipeline() {
   local after
   after="$(sha256sum "$IMG" | cut -d' ' -f1)"
   log "sha256(image) after  pipe: $after"
-  if [[ "$IMG_BEFORE" = "$after" ]]; then
+  if [[ "$IMG_BEFORE" == "$after" ]]; then
     ok "E: source image sha256 UNCHANGED across the pipe (read-only proven)"
   else
     fail "E: source image sha256 CHANGED — a read wrote to evidence ($IMG_BEFORE -> $after)"
